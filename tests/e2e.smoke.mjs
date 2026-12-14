@@ -56,7 +56,7 @@ try {
   const sw = await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active));
   assert.ok(sw, 'service worker attivo');
   await page.goto(URL_);
-  await page.screenshot({ path: process.env.SHOT ?? '/dev/null' });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   assert.deepEqual(errors, []);
   console.log('e2e: tutto ok');
 } finally {
