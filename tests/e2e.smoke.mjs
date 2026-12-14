@@ -1,0 +1,65 @@
+// Prova end-to-end: node tests/e2e.smoke.mjs (avvia un server locale sulla porta 8123).
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const root = new URL('..', import.meta.url).pathname;
+const server = spawn('python3', ['-m', 'http.server', '8123'], { cwd: root, stdio: 'ignore' });
+const URL_ = 'http://localhost:8123/';
+await new Promise((r) => setTimeout(r, 800));
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto(URL_);
+  await page.waitForSelector('.lesson-list');
+  assert.equal(await page.locator('.lesson-list li').count(), 8);
+  assert.equal(await page.locator('.lesson-list .locked').count(), 7);
+
+  await page.click('a[href="#/lezione/1"]');
+  await page.getByRole('button', { name: 'Sblocca comunque la prossima lezione' }).click();
+  await page.click('a.brand');
+  await page.waitForSelector('.lesson-list');
+  assert.equal(await page.locator('.lesson-list .locked').count(), 6);
+
+  await page.click('a[href="#/lezione/2"]');
+  const player = page.locator('.player').first();
+  for (let i = 0; i < 14; i++) await player.getByTitle('Mossa successiva').click();
+  assert.equal(await player.locator('.move.current').textContent(), "F'");
+  assert.equal(await player.locator('.move.current').count(), 1);
+
+  await page.goto(URL_ + '#/palestra');
+  await page.waitForSelector('[data-exercise="review"] svg');
+  assert.equal(await page.locator('.exercise').count(), 3);
+
+  await page.goto(URL_ + '#/dizionario');
+  await page.waitForSelector('.dict label');
+  assert.equal(await page.locator('.dict label').count(), 23);
+  await page.getByLabel('Parola per AB').fill('abat-jour');
+  await page.getByLabel('Parola per AB').press('Tab');
+  await page.reload();
+  await page.waitForSelector('.dict label');
+  assert.equal(await page.getByLabel('Parola per AB').inputValue(), 'abat-jour');
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const route of ['#/', '#/lezione/2', '#/palestra', '#/dizionario']) {
+    await page.goto(URL_ + route);
+    await page.waitForTimeout(400);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 0, `scroll orizzontale su ${route}: ${overflow}px`);
+  }
+
+  const sw = await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active));
+  assert.ok(sw, 'service worker attivo');
+  await page.goto(URL_);
+  await page.screenshot({ path: process.env.SHOT ?? '/dev/null' });
+  assert.deepEqual(errors, []);
+  console.log('e2e: tutto ok');
+} finally {
+  await browser.close();
+  server.kill();
+}
