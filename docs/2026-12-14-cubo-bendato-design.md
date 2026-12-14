@@ -58,6 +58,8 @@ Ogni lezione contiene: una spiegazione breve, una dimostrazione sul cubo virtual
 
 - **Coppie → parole**: il sito mostra una coppia di lettere, l'utente scrive la sua parola. Le parole scelte dall'utente vengono salvate come suo dizionario personale (con suggerimenti iniziali modificabili). Si esercita la velocità del richiamo.
 - **Sequenza da ricordare**: il sito mostra N coppie di lettere per un tempo dato, poi le nasconde. Dopo una pausa (anche con una piccola distrazione) l'utente le riscrive. N cresce quando si ha successo e cala quando si sbaglia.
+- **Ripasso veloce delle lettere** (richiesta dell'utente): quiz lettere spigoli/angoli disponibile in palestra in qualsiasi momento, anche dopo le lezioni 3 e 5, con i punti deboli proposti per primi.
+- **Dizionario completo delle coppie** (richiesta dell'utente): una parola italiana suggerita per **ogni** coppia di lettere A–X (le 552 coppie di lettere diverse), consultabile e modificabile in una pagina "Dizionario". Le parole dell'utente sostituiscono quelle suggerite. Regola per i suggerimenti: parola che inizia con le due lettere; se non esiste in italiano, parola che inizia con la prima lettera e contiene la seconda il prima possibile, oppure un nome o un'immagine facile da visualizzare.
 - **Ripetizione dilazionata**: le lettere, le coppie e le mosse di preparazione sbagliate tornano più spesso.
 - **Niente pressione (decisione dell'utente)**: nessun contatore di giorni di fila, nessun numero di "esercizi da fare oggi", nessun promemoria. La palestra si apre quando si vuole e propone per primi i punti deboli. I progressi sono visibili solo nel diario, quando l'utente lo apre.
 
@@ -82,6 +84,7 @@ Si legge dal **cubo fisico**: il sito mostra la mescolata, l'utente la esegue su
 - Cubo fisico come strumento principale. Il sito guida e corregge.
 - Ritmo libero: nessuna scadenza, sblocco sequenziale.
 - Esercizi di memoria inclusi.
+- Ripasso lettere in palestra e dizionario completo delle coppie.
 - Palestra senza contatori né serie di giorni: si propongono prima i punti deboli.
 
 ## 9. Lasciato a chi costruisce

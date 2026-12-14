@@ -166,7 +166,7 @@ tests/e2e.smoke.mjs        Playwright smoke
 **Files:** Create `index.html`, `styles.css`, `src/main.js`, `src/ui/pages/home.js`, `src/ui/pages/lesson.js`, `src/content/lessons.js`, `manifest.webmanifest`, `sw.js`, `icons/*`.
 
 **Interfaces — Produces:**
-- Routes: `#/` home, `#/lezione/N`, `#/palestra`, `#/diario`, `#/impostazioni`.
+- Routes: `#/` home, `#/lezione/N`, `#/palestra`, `#/dizionario`, `#/diario`, `#/impostazioni`.
 - `LESSONS: Array<{n, title, intro: string (Italian, short paragraphs), sections: Array<{title, text, alg?: string, startState?: 'solved'|'scrambleForStep'}>, exercises: string[] (exercise ids from Task 9/10), pass: {description: string, check: (progress) => boolean}}>`.
 
 Content (from spec §6), algorithms for lesson 1 (beginner layer method): first-layer corners `R U R' U'` (repeat); second layer right `U R U' R' U' F' U F`, left `U' L' U L U F U' F'`; yellow cross `F R U R' U' F'`; yellow face `R U R' U R U2 R'`; last-layer corners position `U R U' L' U R' U' L`; corner twist `R' D' R D`; edges `R U' R U R U R U' R' U' R2`. Lesson 2: T-perm, Y-perm with "eseguila due volte: torna risolto". Lesson 6: `PARITY_ALG`.
@@ -197,17 +197,19 @@ Home: list of 8 lessons (locked ones greyed, no dates or progress bars with dead
 
 ### Task 10: Memory gym and diary
 
-**Files:** Create `src/ui/pages/gym.js`, `src/ui/pages/diary.js`, `src/ui/pages/settings.js`, `src/ui/exercises/pairWords.js`, `src/ui/exercises/sequenceRecall.js`, `src/content/words.js`.
+**Files:** Create `src/ui/pages/gym.js`, `src/ui/pages/dictionary.js`, `src/ui/pages/diary.js`, `src/ui/pages/settings.js`, `src/ui/exercises/pairWords.js`, `src/ui/exercises/sequenceRecall.js`, `src/content/words.js`.
 
 **Interfaces — Produces** registry ids `pairWords`, `sequenceRecall`.
-- `words.js`: `SUGGESTED: Record<pair, string>` Italian word suggestions for common pairs (at least all pairs appearing in the 100 test scrambles' reference memos); user words override.
+- `words.js`: `SUGGESTED: Record<pair, string>` with an Italian word for **every** ordered pair of distinct letters A–X (552 entries), following the rule in spec §6 (starts with the pair; else starts with first letter and contains the second early; else an easy-to-picture name/image). Concrete, picturable nouns preferred. No duplicates. User words override.
+- **Dizionario page** `src/ui/pages/dictionary.js`, route `#/dizionario`: grid by first letter (A…X tabs), each pair shows the current word (user's or suggested) and is editable inline; "Ripristina suggerimento" per pair; search box.
+- **Gym card "Ripasso lettere"**: mounts `letterQuiz:edges` / `letterQuiz:corners` (toggle), all groups available, `pickNext` weak-first.
 - **pairWords:** show a pair (picked by `pickNext`, from pairs the user has already met first), user types or confirms their word; saved in `progress.pairWords`.
 - **sequenceRecall:** show `gym.sequenceN` pairs (start 4) for `N × 4` seconds, then a 30-second distraction (a simple "conta i quadratini rossi" question on a random net; 60 s in lesson 7's pass attempt), then type them back. All right → N+1; ≥2 wrong → N−1 (min 2). No score history displayed outside the diary.
-- `gym.js`: two cards, no counts, no streaks.
+- `gym.js`: three cards (Coppie → parole, Sequenza da ricordare, Ripasso lettere) plus a link to the Dizionario; no counts, no streaks.
 - `diary.js`: add blind attempt (success yes/no, optional seconds, note); list newest first; a small summary "Riuscite: X su Y" visible only here.
 - `settings.js`: export (download `cubo-bendato-progressi.json`), import (file picker, shows error text from Task 6), reset with confirmation.
 
-- [ ] **Step 1:** `tests/gym.test.js`: `nextSequenceN(n, wrongCount)` → rule above (4,0→5; 4,2→3; 2,5→2); `pairsMet(progress)` returns `progress.tracedPairs`; the tracing exercise (Task 9) appends to it after each check.
+- [ ] **Step 1:** `tests/gym.test.js`: `Object.keys(SUGGESTED).length === 552`, every key is two distinct letters A–X, every value non-empty, no duplicate values; `wordFor(progress, 'MA')` returns user word if set else suggested; `nextSequenceN(n, wrongCount)` → rule above (4,0→5; 4,2→3; 2,5→2); `pairsMet(progress)` returns `progress.tracedPairs`; the tracing exercise (Task 9) appends to it after each check.
 - [ ] **Steps 2–4:** FAIL → implement → PASS; manual check in browser.
 - [ ] **Step 5:** Commit `"Palestra della memoria e diario"`.
 
@@ -215,7 +217,7 @@ Home: list of 8 lessons (locked ones greyed, no dates or progress bars with dead
 
 **Files:** Create `tests/e2e.smoke.mjs`, `README.md`.
 
-- [ ] **Step 1:** Playwright script (`node tests/e2e.smoke.mjs`): start `python3 -m http.server 8123` from repo root, open `/`, assert 8 lessons listed and lessons 2–8 locked; open lesson 1, press "Sblocca comunque", go home, lesson 2 unlocked; open lesson 2, player "▶" 14 times shows the T-perm end state; open `#/palestra`, both cards visible; set viewport 360×740 and assert no horizontal scroll; service worker registers. Screenshot home at deviceScaleFactor 1 for self-check.
+- [ ] **Step 1:** Playwright script (`node tests/e2e.smoke.mjs`): start `python3 -m http.server 8123` from repo root, open `/`, assert 8 lessons listed and lessons 2–8 locked; open lesson 1, press "Sblocca comunque", go home, lesson 2 unlocked; open lesson 2, player "▶" 14 times shows the T-perm end state; open `#/palestra`, all three cards visible; open `#/dizionario`, tab A shows 23 pairs, edit AB, reload, edit persists; set viewport 360×740 and assert no horizontal scroll; service worker registers. Screenshot home at deviceScaleFactor 1 for self-check.
 - [ ] **Step 2:** Run → PASS (fix anything failing).
 - [ ] **Step 3:** README in Italian: what it is, how to open locally, how to publish on GitHub Pages (Settings → Pages → branch main, root).
 - [ ] **Step 4:** `npm test` and the smoke both pass. Commit `"Test end-to-end e README"`.
