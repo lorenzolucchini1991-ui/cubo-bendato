@@ -33,3 +33,12 @@ test('lesson 8 passes with one successful attempt', () => {
   p.attempts.push({ date: '2026-12-14', success: true, seconds: null, note: '' });
   assert.ok(LESSONS[7].pass.check(p));
 });
+
+test('lesson 7 passes with practice even when the user keeps all suggested words', () => {
+  const p = defaultProgress();
+  p.tracedPairs = ['MA', 'GO', 'TE'];
+  p.lessons[7].counters = { recall10: 1, wordsPracticed: 20 };
+  assert.ok(LESSONS[6].pass.check(p));
+  p.lessons[7].counters = { recall10: 1, wordsPracticed: 19 };
+  assert.equal(LESSONS[6].pass.check(p), false);
+});

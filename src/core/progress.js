@@ -1,6 +1,7 @@
 // Progressi salvati nel browser, con esportazione/importazione in un file JSON.
 export const STORAGE_KEY = 'cubo-bendato:v1';
 const LOAD_ERROR = 'Non sono riuscito a leggere i progressi salvati: riparto da zero.';
+const STORAGE_ERROR = 'Questo browser non permette di salvare i progressi: puoi usare il sito, ma all\'uscita si perderanno.';
 const IMPORT_ERROR = 'File non valido: i progressi attuali non sono stati toccati.';
 
 export function defaultProgress() {
@@ -24,19 +25,25 @@ function parse(text) {
   if (data.pairWords && typeof data.pairWords === 'object') base.pairWords = data.pairWords;
   if (Array.isArray(data.tracedPairs)) base.tracedPairs = data.tracedPairs;
   if (data.gym && Number.isInteger(data.gym.sequenceN)) base.gym.sequenceN = data.gym.sequenceN;
-  if (Array.isArray(data.attempts)) base.attempts = data.attempts;
+  if (Array.isArray(data.attempts)) base.attempts = data.attempts.filter((a) => a && typeof a === 'object' && typeof a.success === 'boolean');
   return base;
 }
 
-export function load(storage = globalThis.localStorage) {
-  const raw = storage.getItem(STORAGE_KEY);
+export function load(storage = safeLocalStorage()) {
+  let raw;
+  try { raw = storage.getItem(STORAGE_KEY); } catch { return { progress: defaultProgress(), error: STORAGE_ERROR }; }
   if (raw === null) return { progress: defaultProgress(), error: null };
   const p = parse(raw);
   return p ? { progress: p, error: null } : { progress: defaultProgress(), error: LOAD_ERROR };
 }
 
-export function save(progress, storage = globalThis.localStorage) {
-  storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+function safeLocalStorage() {
+  try { return globalThis.localStorage ?? { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); } }; } catch { return { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); } }; }
+}
+
+// Restituisce false se il browser non permette di salvare (spazio pieno, archiviazione bloccata).
+export function save(progress, storage = safeLocalStorage()) {
+  try { storage.setItem(STORAGE_KEY, JSON.stringify(progress)); return true; } catch { return false; }
 }
 
 export function isUnlocked(progress, n) {

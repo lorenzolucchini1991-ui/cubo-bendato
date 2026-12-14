@@ -81,7 +81,7 @@ export const LESSONS = [
     title: 'La parità',
     intro: 'Se il numero di lettere degli spigoli è dispari, dopo gli spigoli esegui questa sequenza prima di passare agli angoli. Tutto qui: si conta, e se è dispari si aggiunge un passaggio.',
     sections: [
-      { title: 'L\'algoritmo di parità', text: 'Sistema i pezzi della faccia sopra che un numero dispari di T-perm ha lasciato scambiati, così gli angoli si possono risolvere normalmente. Imparala come le altre: a pezzetti, con calma.', alg: "R U' R' U' R U R D R' U' R D' R' U2 R'", start: 'solved' },
+      { title: 'L\'algoritmo di parità', text: 'Scambia due angoli della faccia sopra (davanti a destra e dietro a destra) e due spigoli (a sinistra e dietro). Rimette a posto gli angoli che un numero dispari di T-perm ha lasciato scambiati, così gli angoli si risolvono come li hai tracciati. Imparala come le altre: a pezzetti, con calma.', alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", start: 'solved' },
     ],
     exercises: ['parityDrill', 'tracing:full'],
     declarations: [{ key: 'fullSolves', label: 'Ho risolto un cubo intero con il metodo bendato, guardando', target: 2 }],
@@ -97,7 +97,7 @@ export const LESSONS = [
     ],
     exercises: ['pairWords', 'sequenceRecall'],
     declarations: [],
-    pass: { description: 'Una parola scelta per ogni coppia che hai incontrato nei tracciamenti, e una sequenza di 10 coppie ricordata dopo 1 minuto.', check: (p) => atLeast(p, 7, 'recall10', 1) && p.tracedPairs.every((pair) => pair in p.pairWords) },
+    pass: { description: 'Allenati su almeno 20 coppie nell\'esercizio "Coppie → parole" e ricorda una sequenza di 10 coppie dopo 1 minuto.', check: (p) => atLeast(p, 7, 'recall10', 1) && atLeast(p, 7, 'wordsPracticed', 20) },
   },
   {
     n: 8,

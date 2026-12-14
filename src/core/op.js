@@ -4,8 +4,8 @@ import { LETTERS, EDGE_LETTERS, CORNER_LETTERS, EDGE_PIECES, CORNER_PIECES, edge
 
 export const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'";
 export const Y_PERM = "F R U' R' U' R U R' F' R U R' U' R' F R F'";
-// Ra-perm modificata: scambia gli angoli UFR/UBR e gli spigoli UL/UB lasciati invertiti da un numero dispari di T-perm.
-export const PARITY_ALG = "R U' R' U' R U R D R' U' R D' R' U2 R'";
+// Parità: scambia gli angoli UFR/UBR e gli spigoli UL/UB (Ra-perm modificata, con U' finale).
+export const PARITY_ALG = "R U' R' U' R U R D R' U' R D' R' U2 R' U'";
 export const EDGE_BUFFER = ['B', 'M'];
 export const CORNER_BUFFER = ['A', 'E', 'R'];
 

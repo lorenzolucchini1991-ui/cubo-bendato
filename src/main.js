@@ -8,7 +8,11 @@ const loaded = load();
 const listeners = new Set();
 export const app = {
   progress: loaded.progress,
-  commit(next) { app.progress = next; save(next); listeners.forEach((fn) => fn(next)); },
+  commit(next) {
+    app.progress = next;
+    if (!save(next) && !app.warned) { app.warned = true; app.notify('Non riesco a salvare i progressi in questo browser: esportali dalle Impostazioni per non perderli.'); }
+    listeners.forEach((fn) => fn(next));
+  },
   onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   notify(text) { notice.textContent = text; notice.hidden = !text; },
 };

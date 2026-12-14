@@ -53,6 +53,23 @@ try {
     assert.ok(overflow <= 0, `scroll orizzontale su ${route}: ${overflow}px`);
   }
 
+  // Quiz delle lettere: premere Invio due volte non deve contare due risposte.
+  const quiz = await browser.newPage();
+  quiz.on('pageerror', (e) => errors.push(e.message));
+  await quiz.addInitScript(() => { Math.random = () => 0.9; });
+  await quiz.goto(URL_);
+  await quiz.evaluate(() => { const l = {}; for (let n = 1; n <= 8; n++) l[n] = { done: n < 3, forced: false, counters: {} }; localStorage.setItem('cubo-bendato:v1', JSON.stringify({ version: 1, lessons: l, quizStats: {}, pairWords: {}, tracedPairs: [], gym: { sequenceN: 4 }, attempts: [] })); });
+  await quiz.goto(URL_ + '#/lezione/3');
+  await quiz.reload();
+  const answer = quiz.getByLabel('Lettera');
+  await answer.fill('X');
+  await answer.press('Enter');
+  await answer.press('Enter');
+  await quiz.waitForTimeout(100);
+  const seen = await quiz.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cubo-bendato:v1')).quizStats).reduce((a, s) => a + s.seen, 0));
+  assert.equal(seen, 1, 'risposta contata due volte');
+  await quiz.close();
+
   const sw = await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active));
   assert.ok(sw, 'service worker attivo');
   await page.goto(URL_);

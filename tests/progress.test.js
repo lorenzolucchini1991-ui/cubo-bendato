@@ -50,3 +50,21 @@ test('import rejects bad files without touching progress', () => {
   assert.equal(ok.error, null);
   assert.deepEqual(ok.progress, defaultProgress());
 });
+
+test('blocked storage does not crash: default progress, Italian message, save reports failure', async () => {
+  const { load: ld, save: sv } = await import('../src/core/progress.js');
+  const broken = { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('QuotaExceeded'); } };
+  const r = ld(broken);
+  assert.deepEqual(r.progress, defaultProgress());
+  assert.equal(r.error, 'Questo browser non permette di salvare i progressi: puoi usare il sito, ma all\'uscita si perderanno.');
+  assert.equal(sv(defaultProgress(), broken), false);
+  assert.equal(sv(defaultProgress(), fakeStorage()), true);
+});
+
+test('imported attempts that are not objects are dropped', () => {
+  const p = defaultProgress();
+  const raw = JSON.parse(exportJson(p));
+  raw.attempts = [null, 5, { date: '2026-12-14', success: true, seconds: null, note: '' }];
+  const r = importJson(JSON.stringify(raw));
+  assert.equal(r.progress.attempts.length, 1);
+});

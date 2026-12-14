@@ -32,6 +32,8 @@ export function mount(container, ctx, { kind }) {
   }
 
   function answer(correct, shown) {
+    if (current.answered) return; // una sola risposta per domanda (doppio Invio o doppio clic)
+    current.answered = true;
     const stats = ctx.progress.quizStats;
     const p = clone(ctx.progress);
     p.quizStats = record(stats, statKey(current.letter), correct, Date.now());
@@ -53,7 +55,7 @@ export function mount(container, ctx, { kind }) {
   function ask() {
     const letter = pickNext(ctx.progress.quizStats, pool().map(statKey), Date.now()).split(':')[1];
     const reverse = Math.random() < 0.4;
-    current = { letter, reverse };
+    current = { letter, reverse, answered: false };
     const progressLine = session ? h('p', { class: 'counter' }, `Domanda ${session.asked + 1} di ${SESSION}`) : null;
     if (!reverse) {
       const input = h('input', { type: 'text', maxlength: '1', autocomplete: 'off', 'aria-label': 'Lettera', style: 'max-width:5rem;text-transform:uppercase' });

@@ -18,7 +18,7 @@ export function mount(container, ctx) {
     const pair = pickNext(ctx.progress.quizStats, pool.map(key), Date.now()).slice(5);
     const reveal = h('div');
     const answer = (knew) => {
-      const p = clone(ctx.progress); p.quizStats = record(p.quizStats, key(pair), knew, Date.now()); ctx.commit(p); ask();
+      const p = clone(ctx.progress); p.quizStats = record(p.quizStats, key(pair), knew, Date.now()); ctx.commit(p); ctx.bump('wordsPracticed'); ask();
     };
     const showWord = () => {
       const input = h('input', { type: 'text', value: wordFor(ctx.progress, pair), 'aria-label': `Parola per ${pair}` });
