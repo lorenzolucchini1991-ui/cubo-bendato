@@ -1,0 +1,96 @@
+import { h, clone } from '../dom.js';
+import { LESSONS } from '../../content/lessons.js';
+import { isUnlocked } from '../../core/progress.js';
+import { solved, applyAlg, invertAlg } from '../../core/cube.js';
+import { randomScramble } from '../../core/scramble.js';
+import { mountPlayer } from '../player.js';
+import { EXERCISES } from '../exercises/index.js';
+
+// Contesto passato agli esercizi: leggono e aggiornano i progressi e i contatori della lezione.
+export function lessonContext(app, n) {
+  const ctx = {
+    lesson: n,
+    get progress() { return app.progress; },
+    commit: (p) => app.commit(p),
+    update(fn) { const p = clone(app.progress); fn(p); app.commit(p); },
+    bump(key, by = 1) { if (n) ctx.update((p) => { const c = p.lessons[n].counters; c[key] = (c[key] ?? 0) + by; }); },
+    setMax(key, v) { if (n) ctx.update((p) => { const c = p.lessons[n].counters; c[key] = Math.max(c[key] ?? 0, v); }); },
+  };
+  return ctx;
+}
+
+function startState(section) {
+  if (section.start === 'case') return applyAlg(applyAlg(solved(), 'z2'), invertAlg(section.alg));
+  return solved();
+}
+
+export function render(root, app, nStr) {
+  const n = Number(nStr);
+  const lesson = LESSONS.find((l) => l.n === n);
+  if (!lesson) { location.hash = '#/'; return; }
+  if (!isUnlocked(app.progress, n)) {
+    root.append(h('h1', {}, lesson.title), h('p', {}, 'Questa lezione si apre quando hai finito la precedente.'), h('a', { href: '#/' }, '← Torna alle lezioni'));
+    return;
+  }
+  const ctx = lessonContext(app, n);
+  root.append(
+    h('p', {}, h('a', { href: '#/' }, '← Lezioni')),
+    h('h1', {}, `Lezione ${n} · ${lesson.title}`),
+    h('p', { class: 'lead' }, lesson.intro),
+  );
+
+  for (const s of lesson.sections) {
+    const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
+    if (s.alg) {
+      card.append(h('p', {}, h('span', { class: 'alg' }, s.alg)));
+      mountPlayer(card, startState(s), s.alg);
+    }
+    root.append(card);
+  }
+
+  if (lesson.scrambleForDeclarations) {
+    const box = h('div', { class: 'scramble' });
+    const roll = () => { box.textContent = randomScramble(); };
+    roll();
+    root.append(h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Una mescolata per te'),
+      h('p', {}, 'Parti dal cubo risolto, con il bianco sopra e il verde davanti, ed esegui queste mosse.'), box,
+      h('div', { class: 'row' }, h('button', { type: 'button', onclick: roll }, 'Nuova mescolata'))));
+  }
+
+  for (const id of lesson.exercises) {
+    const slot = h('section', { class: 'card exercise', 'data-exercise': id });
+    root.append(slot);
+    EXERCISES[id]().then((mount) => mount(slot, ctx));
+  }
+
+  if (lesson.declarations.length) {
+    const decl = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Con il tuo cubo'),
+      h('p', { class: 'gentle' }, 'Premi il pulsante ogni volta che ci riesci. Nessuna fretta.'));
+    for (const d of lesson.declarations) {
+      const count = h('span', { class: 'counter' });
+      const refresh = () => { count.textContent = `${Math.min(app.progress.lessons[n].counters[d.key] ?? 0, d.target)} / ${d.target}`; };
+      refresh(); app.onChange(refresh);
+      decl.append(h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => ctx.bump(d.key) }, '＋ ' + d.label), count));
+    }
+    root.append(decl);
+  }
+
+  if (lesson.diaryLink) root.append(h('p', {}, h('a', { href: '#/diario', class: 'btn primary' }, 'Apri il diario dei tentativi')));
+
+  const passBox = h('section', { class: 'card pass' });
+  root.append(passBox);
+  const drawPass = () => {
+    const p = app.progress;
+    if (!p.lessons[n].done && lesson.pass.check(p)) { const next = clone(p); next.lessons[n].done = true; app.commit(next); return; }
+    const st = app.progress.lessons[n];
+    passBox.className = 'card pass' + (st.done ? ' done' : '');
+    passBox.replaceChildren(h('h2', { style: 'margin-top:0' }, st.done ? 'Lezione superata!' : 'Per superare la lezione'), h('p', {}, lesson.pass.description));
+    if (st.done && n < 8) passBox.append(h('a', { href: `#/lezione/${n + 1}`, class: 'btn primary' }, `Vai alla lezione ${n + 1} →`));
+    if (!st.done && n < 8) {
+      if (st.forced) passBox.append(h('p', { class: 'gentle' }, 'Hai già sbloccato la prossima lezione. Puoi sempre tornare qui quando vuoi.'), h('a', { href: `#/lezione/${n + 1}` }, `Vai alla lezione ${n + 1} →`));
+      else passBox.append(h('button', { type: 'button', onclick: () => ctx.update((q) => { q.lessons[n].forced = true; }) }, 'Sblocca comunque la prossima lezione'),
+        h('p', { class: 'gentle' }, 'Puoi sempre tornare qui quando vuoi.'));
+    }
+  };
+  drawPass(); app.onChange(drawPass);
+}
