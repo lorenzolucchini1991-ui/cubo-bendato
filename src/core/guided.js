@@ -111,3 +111,16 @@ export function solveSteps(trial) {
   }
   return steps;
 }
+
+// I passi della fase Parole: per ogni tipo con lettere, le parole, una scena per ogni coppia di parole vicine, il ripasso.
+export function wordSteps(trial) {
+  const steps = [];
+  for (const kind of LEVELS[trial.level].kinds) {
+    const n = pairUp(trial.letters[kind]).length;
+    if (!n) continue;
+    steps.push({ kind, type: 'words' });
+    for (let i = 0; i < Math.max(1, n - 1); i++) steps.push({ kind, type: 'scene', i });
+    steps.push({ kind, type: 'recall' });
+  }
+  return steps.length ? steps : [{ kind: null, type: 'none' }];
+}

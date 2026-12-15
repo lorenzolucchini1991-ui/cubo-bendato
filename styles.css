@@ -94,3 +94,12 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .chip { font-family: ui-monospace, Menlo, monospace; font-weight: 700; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .45rem; letter-spacing: .08em; }
 .hint { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 10px; padding: .55rem .8rem; margin: .4rem 0; }
 .guided-input { max-width: 4.5rem; font-size: 1.3rem; text-align: center; text-transform: uppercase; }
+.guided-words { display: grid; gap: .45rem; margin: .6rem 0; }
+.guided-word { display: flex; gap: .6rem; align-items: center; }
+.guided-word input { flex: 1; }
+.scene-words { font-size: 1.35rem; text-align: center; margin: .8rem 0; }
+.guided-step textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; border-radius: 8px; border: 1px solid var(--line); }
+.story li { margin: .3rem 0; }
+.recall-list { margin: .4rem 0 0; padding-left: 1.2rem; }
+.recall-list .ok { color: #145c33; }
+.recall-list .bad { color: #7d2318; font-weight: 600; }

@@ -157,3 +157,15 @@ test('hints at a cycle break talk about breaking the cycle', () => {
   }
   assert.fail('nessun ciclo da spezzare trovato');
 });
+
+test('wordSteps: words, one scene per link between words, then recall, for each kind with letters', async () => {
+  const { wordSteps } = await import('../src/core/guided.js');
+  const t = newTrial(3, lcg(8));
+  t.letters = { edges: ['A', 'B', 'C', 'D', 'E'], corners: ['F', 'G'] };
+  assert.deepEqual(wordSteps(t).map((s) => `${s.kind}:${s.type}${s.i ?? ''}`),
+    ['edges:words', 'edges:scene0', 'edges:scene1', 'edges:recall', 'corners:words', 'corners:scene0', 'corners:recall']);
+  t.letters = { edges: [], corners: [] };
+  assert.deepEqual(wordSteps(t).map((s) => s.type), ['none']);
+  t.level = 1; t.letters = { edges: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], corners: ['X'] };
+  assert.equal(wordSteps(t).filter((s) => s.kind === 'corners').length, 0, 'il livello 1 non usa gli angoli');
+});
