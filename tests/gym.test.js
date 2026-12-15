@@ -31,3 +31,22 @@ test('pairsMet returns traced pairs', () => {
   p.tracedPairs = ['MA', 'GO'];
   assert.deepEqual(pairsMet(p), ['MA', 'GO']);
 });
+
+test('distraction question changes answer and counts one face only', async () => {
+  const { distractionQuestion } = await import('../src/core/memory.js');
+  const { solved, applyAlg } = await import('../src/core/cube.js');
+  const { randomScramble } = await import('../src/core/scramble.js');
+  const { lcg } = await import('./helpers.js');
+  const rng = lcg(5);
+  const answers = new Set();
+  for (let k = 0; k < 30; k++) {
+    const s = applyAlg(solved(), randomScramble(20, rng));
+    const q = distractionQuestion(s, rng);
+    const base = 'URFDLB'.indexOf(q.face) * 9;
+    assert.equal(q.answer, [...s.slice(base, base + 9)].filter((c) => c === q.color).length);
+    assert.notEqual(q.color, q.face, 'non si chiede il colore del centro');
+    assert.match(q.text, /faccia/);
+    answers.add(q.answer);
+  }
+  assert.ok(answers.size >= 3, 'la risposta cambia');
+});

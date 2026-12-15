@@ -104,3 +104,11 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .recall-list .ok { color: #145c33; }
 .recall-list .bad { color: #7d2318; font-weight: 600; }
 .solve-recipe li { margin: .35rem 0; }
+.quiz-cube { display: flex; justify-content: center; }
+.quiz-cube .cube-iso { width: 100%; max-width: 240px; height: auto; }
+.quiz-cube .cube-net { width: 100%; max-width: 440px; height: auto; }
+.seq-step { margin: .2rem 0 .5rem; font-size: 1.05rem; color: var(--accent); }
+.seq-list { padding-left: 1.4rem; }
+.seq-list li { margin: .25rem 0; }
+.seq-list li.ok { color: #145c33; }
+.seq-list li.bad { color: #7d2318; font-weight: 600; }

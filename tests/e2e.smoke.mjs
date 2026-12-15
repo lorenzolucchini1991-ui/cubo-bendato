@@ -159,6 +159,14 @@ try {
   await quiz.evaluate(() => { const l = {}; for (let n = 1; n <= 8; n++) l[n] = { done: n < 3, forced: false, counters: {} }; localStorage.setItem('cubo-bendato:v1', JSON.stringify({ version: 1, lessons: l, quizStats: {}, pairWords: {}, tracedPairs: [], gym: { sequenceN: 4 }, attempts: [] })); });
   await quiz.goto(URL_ + '#/lezione/3');
   await quiz.reload();
+  // Il quiz parte con il cubo 3D; si può passare al cubo aperto.
+  const q3 = quiz.locator('[data-exercise="letterQuiz:edges"]');
+  await q3.locator('.quiz-cube .cube-iso').waitFor();
+  assert.match(await q3.textContent(), /Visto da davanti/);
+  await q3.getByRole('button', { name: 'Usa il cubo aperto' }).click();
+  await q3.locator('.quiz-cube .cube-net').waitFor();
+  await q3.getByRole('button', { name: 'Usa il cubo 3D' }).click();
+  await q3.locator('.quiz-cube .cube-iso').waitFor();
   const answer = quiz.getByLabel('Lettera');
   await answer.fill('X');
   await answer.press('Enter');
@@ -167,6 +175,28 @@ try {
   const seen = await quiz.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cubo-bendato:v1')).quizStats).reduce((a, s) => a + s.seen, 0));
   assert.equal(seen, 1, 'risposta contata due volte');
   await quiz.close();
+
+  // Sequenza da ricordare: quattro passi spiegati, pausa con il conto alla rovescia, domanda che cambia.
+  const seq = await browser.newPage();
+  seq.on('pageerror', (e) => errors.push(e.message));
+  await seq.clock.install();
+  await seq.goto(URL_ + '#/palestra');
+  const box = seq.locator('[data-exercise="sequenceRecall"]');
+  await box.getByRole('button', { name: 'Inizia' }).click();
+  assert.match(await box.textContent(), /Passo 1 di 4/);
+  const pairs = (await box.locator('.seq-list .chip').allTextContents());
+  assert.equal(pairs.length, 4);
+  await box.getByRole('button', { name: 'Le ho memorizzate' }).click();
+  assert.match(await box.textContent(), /Passo 2 di 4/);
+  assert.match(await box.textContent(), /Sulla faccia \w+/);
+  assert.match(await box.textContent(), /Ancora 30 secondi/);
+  await seq.clock.runFor(31000);
+  await box.getByRole('button', { name: 'Ora riscrivi le lettere' }).click();
+  assert.match(await box.textContent(), /Passo 3 di 4/);
+  await box.getByLabel('Coppie ricordate').fill(pairs.join(' '));
+  await box.getByLabel('Coppie ricordate').press('Enter');
+  assert.match(await box.textContent(), /Passo 4 di 4.*Tutte giuste/s);
+  await seq.close();
 
   const sw = await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active));
   assert.ok(sw, 'service worker attivo');

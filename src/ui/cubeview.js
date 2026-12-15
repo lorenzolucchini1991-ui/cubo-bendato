@@ -28,15 +28,20 @@ export function renderNet(state, { highlight = [], size = 18, labels = {} } = {}
   return root;
 }
 
-export function renderIso(state, { highlight = [], size = 30, arrows = [] } = {}) {
+// from: 'above' (sopra, davanti, destra) oppure 'below' (davanti, destra, sotto: il cubo visto dal basso).
+export function renderIso(state, { highlight = [], size = 30, arrows = [], from = 'above' } = {}) {
   const c = Math.cos(Math.PI / 6) * size;
   const ox = 3 * c + 4, oy = 4;
-  const P = (x, y, z) => [ox + (x - z) * c, oy + (3 - y) * size + (x + z) * 0.5 * size];
+  const below = from === 'below';
+  const P = below
+    ? (x, y, z) => [ox + (x - z) * c, oy + 3 * size + (3 - y) * size - (x + z) * 0.5 * size]
+    : (x, y, z) => [ox + (x - z) * c, oy + (3 - y) * size + (x + z) * 0.5 * size];
   const poly = (pts) => pts.map((p) => p.join(',')).join(' ');
   const root = svg('svg', { viewBox: `0 0 ${6 * c + 8} ${6 * size + 8}`, class: 'cube-iso', role: 'img', 'aria-label': 'Cubo visto da davanti, destra e sopra' });
   for (let i = 0; i < 9; i++) {
     const r = Math.floor(i / 3), k = i % 3;
-    root.append(sticker(state, FACE_BASE.U + i, highlight, { points: poly([P(k, 3, r), P(k + 1, 3, r), P(k + 1, 3, r + 1), P(k, 3, r + 1)]) }));
+    if (below) root.append(sticker(state, FACE_BASE.D + i, highlight, { points: poly([P(k, 0, 3 - r), P(k + 1, 0, 3 - r), P(k + 1, 0, 2 - r), P(k, 0, 2 - r)]) }));
+    else root.append(sticker(state, FACE_BASE.U + i, highlight, { points: poly([P(k, 3, r), P(k + 1, 3, r), P(k + 1, 3, r + 1), P(k, 3, r + 1)]) }));
     root.append(sticker(state, FACE_BASE.F + i, highlight, { points: poly([P(k, 3 - r, 3), P(k + 1, 3 - r, 3), P(k + 1, 2 - r, 3), P(k, 2 - r, 3)]) }));
     root.append(sticker(state, FACE_BASE.R + i, highlight, { points: poly([P(3, 3 - r, 3 - k), P(3, 3 - r, 2 - k), P(3, 2 - r, 2 - k), P(3, 2 - r, 3 - k)]) }));
   }
