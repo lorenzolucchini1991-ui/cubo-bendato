@@ -5,15 +5,16 @@ const atLeast = (p, n, key, v) => (c(p, n)[key] ?? 0) >= v;
 export const LESSONS = [
   {
     n: 1,
+    estimate: 'di solito 3–7 giorni',
     title: 'Ripasso del metodo a strati',
     intro: 'Prima di bendarci, rimettiamo in moto le mani. Per questo ripasso tieni il bianco sotto e il giallo sopra, come nel metodo a strati classico. Guarda ogni passo sul cubo virtuale, poi provalo sul tuo cubo.',
     sections: [
       { title: '1. La croce bianca', text: 'Forma una croce bianca sotto, con i colori laterali allineati ai centri. Qui non servono algoritmi: ragiona un pezzo alla volta. Se ti blocchi, porta lo spigolo sopra e poi giralo giù con due mosse.' },
-      { title: '2. Gli angoli bianchi', text: 'Metti l\'angolo bianco sopra, proprio sopra il suo posto. Ripeti la sequenza finché l\'angolo scende al suo posto con il bianco sotto (da 1 a 5 volte).', alg: "R U R' U'", start: 'case' },
+      { title: '2. Gli angoli bianchi', text: 'Porta l\'angolo bianco nello strato di sopra, davanti a destra, proprio sopra il posto dove deve andare. Ripeti la sequenza finché l\'angolo scende al suo posto con il bianco sotto (da 1 a 5 volte).', alg: "R U R' U'", start: 'case' },
       { title: '3. Secondo strato, spigolo a destra', text: 'Trova sopra uno spigolo senza giallo. Allinealo con il suo centro davanti: se deve andare a destra usa questa.', alg: "U R U' R' U' F' U F", start: 'case' },
       { title: '3b. Secondo strato, spigolo a sinistra', text: 'Se invece deve andare a sinistra usa questa, che è lo specchio della precedente.', alg: "U' L' U L U F U' F'", start: 'case' },
       { title: '4. La croce gialla', text: 'Sopra vedi un punto, una "L" o una linea. Esegui la sequenza tenendo la "L" in alto a sinistra o la linea orizzontale; ripeti finché compare la croce.', alg: "F R U R' U' F'", start: 'case' },
-      { title: '5. Gli spigoli gialli al posto giusto', text: 'Gira U finché almeno due spigoli sono allineati ai loro centri. Se servono, usa questa sequenza per ruotare tre spigoli.', alg: "R U' R U R U R U' R' U' R2", start: 'case' },
+      { title: '5. Gli spigoli gialli al posto giusto', text: 'Gira U finché almeno uno spigolo è allineato al suo centro. Tieni quello spigolo giusto dietro ed esegui la sequenza: gli altri tre ruotano. Se non sono ancora a posto, ripetila.', alg: "R U' R U R U R U' R' U' R2", start: 'case' },
       { title: '6. Gli angoli gialli al posto giusto', text: 'Trova un angolo già nella sua posizione (anche se girato), tienilo davanti a destra ed esegui: gli altri tre ruotano. Ripeti se serve.', alg: "U R U' L' U R' U' L", start: 'case' },
       { title: '7. Girare gli angoli gialli', text: 'Tieni l\'angolo da girare davanti a destra e ripeti questa coppia di mosse finché il giallo è sopra. Poi gira solo U per portare il prossimo angolo nello stesso punto. Il cubo sembra rompersi a metà: è normale, alla fine torna a posto.', alg: "R' D' R D", start: 'case' },
     ],
@@ -24,12 +25,13 @@ export const LESSONS = [
   },
   {
     n: 2,
+    estimate: 'di solito una settimana',
     title: 'T-perm e Y-perm',
     intro: 'Da qui in poi tieni sempre il cubo con il bianco sopra e il verde davanti. Le due sequenze di questa lezione scambiano pochi pezzi della faccia superiore e lasciano tutto il resto com\'era: sono il cuore del metodo bendato.',
     sections: [
       { title: 'La T-perm (per gli spigoli)', text: 'Scambia lo spigolo a destra con quello a sinistra della faccia sopra, e due angoli a destra. I pezzi che si muovono formano una "T". Eseguila due volte sul cubo risolto: deve tornare risolto. È il test che stai leggendo bene le mosse.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", start: 'solved' },
       { title: 'La Y-perm (per gli angoli)', text: 'Scambia l\'angolo dietro a sinistra con quello davanti a destra della faccia sopra, più due spigoli. Anche questa, eseguita due volte, riporta il cubo risolto.', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", start: 'solved' },
-      { title: 'Un consiglio', text: 'Non cercare di impararle in un giorno. Dividile in pezzetti: la T-perm è "R U R\' U\'" + "R\' F R2 U\' R\'" + "U\' R U R\' F\'". Ripetile lentamente; la velocità arriva da sola.' },
+      { title: 'Un consiglio', text: 'Non cercare di impararle in un giorno. Dividile in pezzetti. La T-perm: "R U R\' U\'" + "R\' F R2 U\' R\'" + "U\' R U R\' F\'". La Y-perm: "F R U\' R\' U\' R U R\' F\'" + "R U R\' U\' R\' F R F\'". Ripetile lentamente: la velocità arriva da sola.' },
     ],
     exercises: [],
     declarations: [
@@ -40,11 +42,13 @@ export const LESSONS = [
   },
   {
     n: 3,
+    estimate: 'di solito 3–5 giorni',
     title: 'Le lettere degli spigoli',
     intro: 'Ogni adesivo del cubo ha una lettera. Sugli spigoli: sopra A B C D, poi sinistra E F G H, davanti I J K L, destra M N O P, dietro Q R S T, sotto U V W X. Su ogni faccia si parte dall\'alto e si gira in senso orario.',
     sections: [
       { title: 'Come leggere una faccia', text: 'Guardando la faccia di fronte: lato in alto = prima lettera, poi destra, basso, sinistra. Le facce laterali si guardano con il bianco in alto; la faccia sotto si guarda inclinando il cubo verso di te, con il verde in alto.' },
       { title: 'Un gruppo alla volta', text: 'Il quiz ti propone una faccia alla volta (4 lettere). Quando le sai, passa alla successiva. Pochi minuti al giorno bastano.' },
+      { title: 'Inizia anche la palestra', text: 'Da oggi puoi aprire ogni tanto la Palestra e fare qualche "Coppie → parole": il tuo dizionario cresce piano piano e alla lezione 7 sarai già avanti.' },
     ],
     exercises: ['letterQuiz:edges'],
     declarations: [],
@@ -52,11 +56,16 @@ export const LESSONS = [
   },
   {
     n: 4,
+    estimate: 'di solito 1–2 settimane',
     title: 'Gli spigoli a occhi aperti',
     intro: 'Il "buffer" degli spigoli è lo spigolo sopra a destra (lettera B). Guardi che pezzo c\'è nel buffer, leggi dove deve andare (una lettera), lo porti a sinistra sopra con una breve preparazione, fai la T-perm e annulli la preparazione. Ripeti finché il buffer contiene il suo pezzo.',
     sections: [
+      { title: 'Due mosse nuove: l e d', text: 'Molte preparazioni usano lettere minuscole. La minuscola gira due strati insieme: l è la faccia sinistra più lo strato centrale, nello stesso verso di L. d è la faccia sotto più lo strato centrale orizzontale, nello stesso verso di D. Valgono anche l\', l2, d\' e d2. Guarda le due animazioni.' },
+      { title: 'La mossa l', text: 'Faccia sinistra e strato di mezzo, insieme, come L.', alg: 'l', start: 'solved' },
+      { title: 'La mossa d', text: 'Faccia sotto e strato di mezzo orizzontale, insieme, come D.', alg: 'd', start: 'solved' },
       { title: 'Lo scambio con la lettera D', text: 'La lettera D (sopra a sinistra) non ha preparazione: basta la T-perm.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", start: 'solved' },
-      { title: 'Un esempio di preparazione: lettera L', text: 'Per la lettera L la preparazione è L\'. Quindi: L\', T-perm, L. Le preparazioni non si imparano a memoria: si ragionano, e l\'esercizio ti aiuta.', alg: "L' R U R' U' R' F R2 U' R' U' R U R' F' L", start: 'solved' },
+      { title: 'Un esempio di preparazione: lettera L', text: 'Per la lettera L la preparazione è L\'. Quindi: L\', T-perm, L. Le preparazioni non si imparano a memoria: si ragionano, e l\'esercizio ti aiuta.', display: "L' · T-perm · L", alg: "L' R U R' U' R' F R2 U' R' U' R U R' F' L", start: 'solved' },
+      { title: 'Un esempio guidato, passo per passo', text: 'Ecco una mescolata semplice: segui il ragionamento passo per passo. Il bordo nero indica il buffer e la posizione di destinazione. Noterai che a ogni T-perm anche due angoli in alto a destra si scambiano: è normale. Con un numero pari di lettere tornano a posto da soli; con un numero dispari ci pensa la parità (lezione 6).', widget: 'edgeWalkthrough' },
       { title: 'Quando il buffer torna a casa', text: 'Se nel buffer arriva il suo stesso pezzo ma restano spigoli da sistemare, scegli uno spigolo non risolto e "spara" lì (si chiama spezzare il ciclo). Uno spigolo al suo posto ma capovolto si sistema così: due lettere dello stesso pezzo.' },
     ],
     exercises: ['setupDrill:edges', 'tracing:edges'],
@@ -65,12 +74,14 @@ export const LESSONS = [
   },
   {
     n: 5,
+    estimate: 'di solito 1–2 settimane',
     title: 'Gli angoli',
     intro: 'Stessa idea degli spigoli. Il buffer degli angoli è l\'angolo sopra, dietro a sinistra (lettera A); lo scambio avviene con l\'angolo davanti a destra (lettera C) grazie alla Y-perm. Le lettere degli angoli: su ogni faccia si parte dall\'angolo in alto a sinistra e si gira in senso orario.',
     sections: [
       { title: 'Lo scambio con la lettera C', text: 'La lettera C non ha preparazione: basta la Y-perm.', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", start: 'solved' },
-      { title: 'Un esempio: lettera P', text: 'Per la lettera P la preparazione è F\'. Quindi: F\', Y-perm, F.', alg: "F' F R U' R' U' R U R' F' R U R' U' R' F R F' F", start: 'solved' },
+      { title: 'Un esempio: lettera P', text: 'Per la lettera P la preparazione è F\'. Quindi: F\', Y-perm, F.', display: "F' · Y-perm · F", alg: "F' F R U' R' U' R U R' F' R U R' U' R' F R F' F", start: 'solved' },
       { title: 'Angoli girati', text: 'Un angolo al suo posto ma girato si sistema come lo spigolo capovolto: si spezza il ciclo su di lui.' },
+      { title: 'Come allenarti', text: 'Per ora risolvi solo gli angoli, ogni volta su una mescolata nuova, senza fare prima gli spigoli. In alcune mescolate, dopo gli spigoli serve un passaggio in più (la parità) che vedrai nella prossima lezione.' },
     ],
     exercises: ['letterQuiz:corners', 'setupDrill:corners', 'tracing:corners'],
     declarations: [{ key: 'cornerSolves', label: 'Ho risolto tutti gli angoli di una mescolata, guardando', target: 3 }],
@@ -78,6 +89,7 @@ export const LESSONS = [
   },
   {
     n: 6,
+    estimate: 'di solito 2–4 giorni',
     title: 'La parità',
     intro: 'Se il numero di lettere degli spigoli è dispari, dopo gli spigoli esegui questa sequenza prima di passare agli angoli. Tutto qui: si conta, e se è dispari si aggiunge un passaggio.',
     sections: [
@@ -89,6 +101,7 @@ export const LESSONS = [
   },
   {
     n: 7,
+    estimate: 'di solito una settimana (puoi iniziare la palestra molto prima)',
     title: 'La memoria',
     intro: 'Una risoluzione bendato ha circa 20 lettere. Le raggruppi a coppie e ogni coppia diventa una parola: MA = mare, GO = gomma. Poi colleghi le parole in una piccola storia buffa. Le ricordi per due minuti e poi le dimentichi.',
     sections: [
@@ -101,14 +114,19 @@ export const LESSONS = [
   },
   {
     n: 8,
+    estimate: 'di solito 1–3 settimane',
     title: 'Prima risoluzione bendato',
     intro: 'Ci siamo. Mescola il cubo, memorizza con calma tutto il tempo che vuoi, poi bendati (o chiudi gli occhi) e risolvi. Segna ogni tentativo nel diario, riuscito o no: anche i tentativi falliti insegnano.',
     sections: [
+      { title: 'Tre gradini', text: 'Non serve fare tutto subito. Gradino 1: memorizza tutto, poi risolvi a occhi aperti ma senza più leggere le lettere sul cubo, solo dalla memoria. Gradino 2: bendato solo per gli spigoli. Gradino 3: il cubo intero bendato. Segna nel diario solo i tentativi del gradino 3.' },
       { title: 'La procedura', text: '1) Mescola. 2) Traccia gli spigoli e crea le parole. 3) Traccia gli angoli. 4) Ripassa la storia una volta. 5) Benda. 6) Spigoli, eventuale parità, angoli. 7) Togli la benda!' },
       { title: 'Per esibirti davanti agli altri', text: 'Quando riesci 3 volte su 5, sei pronto per farlo davanti a qualcuno. Prenditi tutto il tempo per memorizzare: nessuno guarda il cronometro.' },
     ],
     exercises: [],
-    declarations: [],
+    declarations: [
+      { key: 'memoSighted', label: 'Gradino 1: ho memorizzato, poi risolto a occhi aperti senza rileggere le lettere', target: 3 },
+      { key: 'edgesBlind', label: 'Gradino 2: ho risolto solo gli spigoli bendato (gli angoli guardando)', target: 2 },
+    ],
     diaryLink: true,
     pass: { description: 'Un tentativo riuscito segnato nel diario.', check: (p) => p.attempts.some((a) => a.success) },
   },

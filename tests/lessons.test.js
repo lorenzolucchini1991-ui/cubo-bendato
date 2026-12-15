@@ -42,3 +42,32 @@ test('lesson 7 passes with practice even when the user keeps all suggested words
   p.lessons[7].counters = { recall10: 1, wordsPracticed: 19 };
   assert.equal(LESSONS[6].pass.check(p), false);
 });
+
+test('every lesson shows a gentle time estimate', () => {
+  for (const l of LESSONS) assert.match(l.estimate, /^di solito /, String(l.n));
+});
+
+test('lesson 4 teaches the wide moves l and d before they are used', () => {
+  const l4 = LESSONS[3];
+  const algs = l4.sections.map((s) => s.alg);
+  assert.ok(algs.includes('l') && algs.includes('d'));
+  const firstWide = l4.sections.findIndex((s) => s.alg === 'l');
+  const walk = l4.sections.findIndex((s) => s.widget === 'edgeWalkthrough');
+  assert.ok(firstWide >= 0 && walk > firstWide, 'esempio guidato dopo le mosse larghe');
+});
+
+test('lesson 8 has stepping stones before the full blind solve', () => {
+  const keys = LESSONS[7].declarations.map((d) => d.key);
+  assert.deepEqual(keys, ['memoSighted', 'edgesBlind']);
+});
+
+test('demo algorithms that start with a setup are displayed with separators', () => {
+  const s = LESSONS[4].sections.find((x) => x.title.includes('lettera P'));
+  assert.equal(s.display, "F' · Y-perm · F");
+  assert.equal(LESSONS[3].sections.find((x) => x.title.includes('lettera L')).display, "L' · T-perm · L");
+});
+
+test('lesson 2 gives chunks for both T-perm and Y-perm', () => {
+  const tip = LESSONS[1].sections.find((x) => x.title === 'Un consiglio').text;
+  assert.ok(tip.includes("R U R' U'") && tip.includes("F R U' R' U' R U R' F'"));
+});

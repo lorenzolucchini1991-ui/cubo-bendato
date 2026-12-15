@@ -36,8 +36,8 @@ export function mount(container, ctx) {
     const pairs = Array.from({ length: n }, randomPair);
     stage.replaceChildren(h('p', { class: 'pairs' }, pairs.join(' ')),
       h('p', { class: 'gentle' }, pairs.map((p) => wordFor(ctx.progress, p)).join(' · ')),
-      h('button', { type: 'button', onclick: () => distraction(pairs) }, 'Le ho memorizzate'));
-    timers.push(setTimeout(() => distraction(pairs), n * 4000));
+      h('p', { class: 'gentle' }, 'Prenditi tutto il tempo che ti serve.'),
+      h('button', { type: 'button', class: 'primary', onclick: () => distraction(pairs) }, 'Le ho memorizzate'));
   }
 
   function distraction(pairs) {
@@ -50,7 +50,7 @@ export function mount(container, ctx) {
     stage.replaceChildren(h('p', {}, 'Pausa! Intanto: quanti quadratini rossi vedi (centri esclusi)?'), renderNet(s, { size: 22 }),
       h('div', { class: 'row' }, input, h('button', { type: 'button', onclick: () => { out.replaceChildren(h('div', { class: 'feedback ' + (Number(input.value) === red ? 'ok' : 'bad') }, `Erano ${red}.`)); } }, 'Controlla')),
       out, h('p', { class: 'gentle' }, 'Il pulsante si attiva al termine della pausa.'), go);
-    timers.push(setTimeout(() => { go.disabled = false; }, pause * 1000));
+    timers.push(setTimeout(() => { if (container.isConnected) go.disabled = false; }, pause * 1000));
   }
 
   function recall(pairs) {

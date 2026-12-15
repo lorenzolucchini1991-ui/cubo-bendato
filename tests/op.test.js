@@ -131,3 +131,15 @@ test('corners are traced on the scrambled cube as the user sees it', () => {
     for (const i of CORNER_IDX) assert.equal(st[i], s[i], `angolo ${i} cambiato prima della fase angoli`);
   }
 });
+
+test('edge walkthrough example: short, even memo, every step explained, ends with edges solved', async () => {
+  const { WALKTHROUGH_STATE, walkthroughSteps } = await import('../src/core/walkthrough.js');
+  const steps = walkthroughSteps(WALKTHROUGH_STATE);
+  const memo = referenceMemo(WALKTHROUGH_STATE).edges;
+  assert.ok(memo.length >= 4 && memo.length <= 6 && memo.length % 2 === 0, memo.join(''));
+  assert.equal(steps.length, memo.length + 1);
+  steps.slice(0, -1).forEach((st, i) => { assert.equal(st.letter, memo[i]); assert.match(st.text, /buffer/); });
+  const last = steps[steps.length - 1];
+  assert.equal(last.letter, null);
+  for (const idx of Object.values(EDGE_LETTERS)) assert.equal(last.state[idx], S0[idx]);
+});

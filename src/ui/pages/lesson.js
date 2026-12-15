@@ -5,6 +5,8 @@ import { solved, applyAlg, invertAlg } from '../../core/cube.js';
 import { randomScramble } from '../../core/scramble.js';
 import { mountPlayer } from '../player.js';
 import { EXERCISES } from '../exercises/index.js';
+import { renderNet } from '../cubeview.js';
+import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
 
 // Contesto passato agli esercizi: leggono e aggiornano i progressi e i contatori della lezione.
 export function lessonContext(app, n) {
@@ -17,6 +19,22 @@ export function lessonContext(app, n) {
     setMax(key, v) { if (n) ctx.update((p) => { const c = p.lessons[n].counters; c[key] = Math.max(c[key] ?? 0, v); }); },
   };
   return ctx;
+}
+
+// Esempio guidato: lo sviluppo del cubo passo per passo, con il buffer e la destinazione evidenziati.
+function mountWalkthrough(card) {
+  const steps = walkthroughSteps(WALKTHROUGH_STATE);
+  let i = 0;
+  const view = h('div', { class: 'walkthrough' });
+  const draw = () => {
+    const st = steps[i];
+    view.replaceChildren(h('p', { class: 'counter' }, `Passo ${Math.min(i + 1, steps.length)} di ${steps.length}`), renderNet(st.state, { highlight: st.highlight, size: 24 }), h('p', {}, st.text),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', disabled: i === 0, onclick: () => { i--; draw(); } }, '◀ Indietro'),
+        h('button', { type: 'button', class: 'primary', disabled: i === steps.length - 1, onclick: () => { i++; draw(); } }, 'Avanti ▶')));
+  };
+  card.append(view);
+  draw();
 }
 
 function startState(section) {
@@ -36,13 +54,15 @@ export function render(root, app, nStr) {
   root.append(
     h('p', {}, h('a', { href: '#/' }, '← Lezioni')),
     h('h1', {}, `Lezione ${n} · ${lesson.title}`),
+    h('p', { class: 'gentle' }, `Tempo indicativo: ${lesson.estimate}. Nessuna fretta: vai al tuo ritmo.`),
     h('p', { class: 'lead' }, lesson.intro),
   );
 
   for (const s of lesson.sections) {
     const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
+    if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
     if (s.alg) {
-      card.append(h('p', {}, h('span', { class: 'alg' }, s.alg)));
+      card.append(h('p', {}, h('span', { class: 'alg' }, s.display ?? s.alg)));
       mountPlayer(card, startState(s), s.alg);
     }
     root.append(card);

@@ -49,7 +49,7 @@ export function mount(container, ctx, { kind }) {
         return;
       }
     }
-    setTimeout(ask, correct ? 600 : 1600);
+    setTimeout(() => { if (container.isConnected) ask(); }, correct ? 600 : 1600);
   }
 
   function ask() {

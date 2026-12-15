@@ -32,6 +32,15 @@ try {
   assert.equal(await player.locator('.move.current').textContent(), "F'");
   assert.equal(await player.locator('.move.current').count(), 1);
 
+  // Lezione 4: esempio guidato passo per passo.
+  await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('cubo-bendato:v1')); for (let n = 1; n <= 3; n++) p.lessons[n].forced = true; localStorage.setItem('cubo-bendato:v1', JSON.stringify(p)); });
+  await page.goto(URL_ + '#/lezione/4');
+  await page.reload();
+  await page.waitForSelector('.walkthrough');
+  for (let i = 0; i < 4; i++) await page.locator('.walkthrough').getByRole('button', { name: 'Avanti ▶' }).click();
+  assert.match(await page.locator('.walkthrough').textContent(), /L X R D/);
+  assert.ok((await page.locator('.alg', { hasText: 'T-perm' }).count()) >= 1, 'esempio con separatori');
+
   await page.goto(URL_ + '#/palestra');
   await page.waitForSelector('[data-exercise="review"] svg');
   assert.equal(await page.locator('.exercise').count(), 3);
