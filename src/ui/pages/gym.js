@@ -18,7 +18,8 @@ export function render(root, app) {
   const inner = h('div');
   const pick = (id) => { inner.replaceChildren(); EXERCISES[id]().then((mount) => mount(inner, ctx)); };
   review.append(h('h2', { style: 'margin-top:0' }, 'Ripasso lettere'),
-    h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => pick('letterQuiz:edges') }, 'Spigoli'), h('button', { type: 'button', onclick: () => pick('letterQuiz:corners') }, 'Angoli')), inner);
+    h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => pick('letterQuiz:edges') }, 'Quiz spigoli'), h('button', { type: 'button', onclick: () => pick('letterQuiz:corners') }, 'Quiz angoli'),
+      h('button', { type: 'button', onclick: () => pick('letterFill:edges') }, 'Cubo vuoto: spigoli'), h('button', { type: 'button', onclick: () => pick('letterFill:corners') }, 'Cubo vuoto: angoli')), inner);
   root.append(review);
   pick('letterQuiz:edges');
 }

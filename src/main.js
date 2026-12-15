@@ -22,6 +22,7 @@ const ROUTES = [
   [/^#\/?$/, () => import('./ui/pages/home.js')],
   [/^#\/lezione\/(\d)$/, () => import('./ui/pages/lesson.js')],
   [/^#\/palestra$/, () => import('./ui/pages/gym.js')],
+  [/^#\/promemoria$/, () => import('./ui/pages/cheatsheet.js')],
   [/^#\/dizionario$/, () => import('./ui/pages/dictionary.js')],
   [/^#\/diario$/, () => import('./ui/pages/diary.js')],
   [/^#\/impostazioni$/, () => import('./ui/pages/settings.js')],

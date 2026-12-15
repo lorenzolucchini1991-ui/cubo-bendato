@@ -1,0 +1,43 @@
+// Pagina Promemoria: posizioni, mosse, algoritmi e lettere in un colpo d'occhio.
+import { h } from '../dom.js';
+import { CHEATSHEET } from '../../content/cheatsheet.js';
+import { solved, applyAlg, invertAlg } from '../../core/cube.js';
+import { renderIso } from '../cubeview.js';
+import { mountPlayer } from '../player.js';
+import { letterMap } from './lesson.js';
+
+function orientations() {
+  return h('div', { class: 'before-after' },
+    h('figure', {}, renderIso(applyAlg(solved(), 'z2'), { size: 20 }), h('figcaption', {}, 'Metodo a strati: giallo sopra')),
+    h('figure', {}, renderIso(solved(), { size: 20 }), h('figcaption', {}, 'Metodo bendato: bianco sopra, verde davanti')));
+}
+
+function algRow({ name, alg, note, start }) {
+  const box = h('div', { class: 'cheat-alg' });
+  const playerSlot = h('div');
+  let open = false;
+  const btn = h('button', { type: 'button', onclick: () => {
+    open = !open;
+    btn.textContent = open ? 'Nascondi' : 'Guarda sul cubo virtuale';
+    playerSlot.replaceChildren();
+    if (open) {
+      const from = start === 'case' ? applyAlg(applyAlg(solved(), 'z2'), invertAlg(alg)) : solved();
+      mountPlayer(playerSlot, from, alg);
+    }
+  } }, 'Guarda sul cubo virtuale');
+  box.append(h('h3', {}, name), note ? h('p', { class: 'gentle' }, note) : '', h('p', {}, h('span', { class: 'alg' }, alg)), btn, playerSlot);
+  return box;
+}
+
+export function render(root) {
+  root.append(h('h1', {}, 'Promemoria'),
+    h('p', { class: 'lead' }, 'Tutto quello che serve ricordare, in una pagina. Aprila quando hai un dubbio.'));
+  for (const s of CHEATSHEET) {
+    const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title));
+    if (s.widget === 'orientations') card.append(orientations());
+    if (s.items) card.append(h('ul', {}, ...s.items.map((t) => h('li', {}, t))));
+    if (s.widget?.startsWith('letterMap:')) card.append(letterMap(s.widget.split(':')[1]));
+    for (const a of s.algs ?? []) card.append(algRow(a));
+    root.append(card);
+  }
+}

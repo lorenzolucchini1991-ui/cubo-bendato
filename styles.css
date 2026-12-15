@@ -69,3 +69,14 @@ input[type=text], input[type=number], textarea, select { font: inherit; padding:
 table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.diary th { padding: .4rem; border-bottom: 1px solid var(--line); text-align: left; }
 @media (max-width: 520px) { h1 { font-size: 1.35rem; } .scramble { font-size: 1.1rem; } main { padding: 1rem .75rem 3rem; } }
 .letter-map svg { width: 100%; max-width: 440px; height: auto; display: block; margin: .5rem auto; }
+.fill-net { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; max-width: 520px; margin: .6rem -.4rem; }
+@media (min-width: 560px) { .fill-net { margin: .6rem auto; } }
+.fill-cell { aspect-ratio: 1; border: 1px solid #222; border-radius: 3px; position: relative; display: flex; align-items: center; justify-content: center; }
+.fill-cell.center::after { content: ''; width: 22%; height: 22%; border-radius: 50%; background: rgba(0,0,0,.25); }
+.fill-cell input { width: 88%; height: 88%; padding: 0; text-align: center; font-size: 16px; font-weight: 700; text-transform: uppercase; border: 1px solid #555; border-radius: 4px; background: #fff; color: #111; }
+.fill-cell.ok { outline: 3px solid #1b8a4b; outline-offset: -1px; z-index: 1; }
+.fill-cell.ok input { background: #dff5e7; }
+.fill-cell.bad { outline: 3px solid #c0392b; outline-offset: -1px; z-index: 1; }
+.fill-cell.bad input { background: #fde2df; }
+.cheat-alg { border-top: 1px solid #e3e0d6; padding-top: .6rem; margin-top: .6rem; }
+.cheat-alg h3 { margin: 0 0 .2rem; font-size: 1.05rem; }

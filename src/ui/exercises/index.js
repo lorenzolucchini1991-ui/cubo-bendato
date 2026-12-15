@@ -2,6 +2,8 @@
 export const EXERCISES = {
   'letterQuiz:edges': () => import('./letterQuiz.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'edges' })),
   'letterQuiz:corners': () => import('./letterQuiz.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'corners' })),
+  'letterFill:edges': () => import('./letterFill.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'edges' })),
+  'letterFill:corners': () => import('./letterFill.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'corners' })),
   'setupDrill:edges': () => import('./setupDrill.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'edges' })),
   'setupDrill:corners': () => import('./setupDrill.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'corners' })),
   'tracing:edges': () => import('./tracing.js').then((m) => (c, ctx) => m.mount(c, ctx, { kind: 'edges' })),

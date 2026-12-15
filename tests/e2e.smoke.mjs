@@ -43,6 +43,21 @@ try {
   await page.waitForSelector('.letter-map');
   assert.equal(await page.locator('.letter-map .net-label').count(), 24);
 
+  // Cubo vuoto: faccia bianca, una lettera sbagliata, poi corretta.
+  const fill = page.locator('[data-exercise="letterFill:edges"]');
+  await fill.locator('.fill-cell input').first().waitFor();
+  assert.equal(await fill.locator('.fill-cell input').count(), 4);
+  const cells = fill.locator('.fill-cell input');
+  for (const [i, l] of ['A', 'D', 'B', 'X'].entries()) await cells.nth(i).fill(l);
+  await fill.getByRole('button', { name: 'Controlla' }).click();
+  assert.equal(await fill.locator('.fill-cell.ok').count(), 3);
+  assert.match(await fill.locator('.feedback').textContent(), /faccia bianca, sotto il centro: la lettera giusta è C \(hai scritto X\)/);
+  await cells.nth(3).fill('C');
+  await fill.getByRole('button', { name: 'Controlla' }).click();
+  assert.match(await fill.locator('.feedback').textContent(), /Tutte giuste: 4 su 4/);
+  await fill.getByRole('button', { name: 'Tutte (24)' }).click();
+  assert.equal(await fill.locator('.fill-cell input').count(), 24);
+
   // Lezione 4: esempio guidato passo per passo.
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('cubo-bendato:v1')); for (let n = 1; n <= 3; n++) p.lessons[n].forced = true; localStorage.setItem('cubo-bendato:v1', JSON.stringify(p)); });
   await page.goto(URL_ + '#/lezione/4');
@@ -56,6 +71,13 @@ try {
   await page.waitForSelector('[data-exercise="review"] svg');
   assert.equal(await page.locator('.exercise').count(), 3);
 
+  // Promemoria: posizioni, algoritmi con cubo virtuale, mappe delle lettere.
+  await page.goto(URL_ + '#/promemoria');
+  await page.waitForSelector('.cheat-alg');
+  assert.equal(await page.locator('.letter-map').count(), 2);
+  await page.locator('.cheat-alg').first().getByRole('button', { name: 'Guarda sul cubo virtuale' }).click();
+  assert.equal(await page.locator('.cheat-alg .player').count(), 1);
+
   await page.goto(URL_ + '#/dizionario');
   await page.waitForSelector('.dict label');
   assert.equal(await page.locator('.dict label').count(), 23);
@@ -66,7 +88,7 @@ try {
   assert.equal(await page.getByLabel('Parola per AB').inputValue(), 'abat-jour');
 
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const route of ['#/', '#/lezione/2', '#/palestra', '#/dizionario']) {
+  for (const route of ['#/', '#/lezione/2', '#/palestra', '#/promemoria', '#/dizionario']) {
     await page.goto(URL_ + route);
     await page.waitForTimeout(400);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

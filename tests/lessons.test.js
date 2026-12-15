@@ -73,6 +73,16 @@ test('lesson 2 gives chunks for both T-perm and Y-perm', () => {
 });
 
 test('lessons 3 and 5 open with the letter map', () => {
-  assert.equal(LESSONS[2].sections[0].widget, 'letterMap:edges');
+  assert.ok(LESSONS[2].sections.slice(0, 2).some((s) => s.widget === 'letterMap:edges'), 'mappa subito dopo la posizione del cubo');
   assert.ok(LESSONS[4].sections.some((s) => s.widget === 'letterMap:corners'));
+});
+
+test('lessons explain how to hold the cube (yellow up for layers, white up/green front for blindfold)', () => {
+  assert.ok(LESSONS[0].sections.some((s) => /giallo sopra/i.test(s.text) && /bianco sotto/i.test(s.text)));
+  assert.ok(LESSONS[2].sections.some((s) => /bianco sopra/i.test(s.text) && /verde davanti/i.test(s.text)));
+});
+
+test('lessons 3 and 5 offer the empty-cube letter exercise', () => {
+  assert.ok(LESSONS[2].exercises.includes('letterFill:edges'));
+  assert.ok(LESSONS[4].exercises.includes('letterFill:corners'));
 });
