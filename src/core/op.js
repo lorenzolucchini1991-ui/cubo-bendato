@@ -135,3 +135,18 @@ export function referenceMemo(state, { breakPreference = 'first' } = {}) {
 }
 
 export const hasParity = (state) => referenceMemo(state).parity;
+
+// Per la prova guidata: il tracciamento una lettera alla volta.
+export const swapAlg = (kind, letter) => KINDS[kind].swap(letter);
+export const targetLetter = (state, kind) => homeLetterAt(state, KINDS[kind], KINDS[kind].buffer[0]);
+export const isValidNext = (state, kind, letter) => letterIsValid(state, KINDS[kind], letter);
+export const unsolvedLetters = (state, kind) => {
+  const k = KINDS[kind];
+  return LETTERS.filter((l) => l in k.map && !k.buffer.includes(l) && !pieceSolved(state, k, k.pieceOf(l)));
+};
+// Il pezzo giusto è nella sua posizione, ma girato (spigolo capovolto o angolo ruotato).
+export const pieceInPlace = (state, kind, letter) => {
+  const k = KINDS[kind];
+  const piece = k.pieceOf(letter);
+  return !pieceSolved(state, k, piece) && homeLetterAt(state, k, letter) !== undefined && piece.includes(homeLetterAt(state, k, letter));
+};
