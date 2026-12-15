@@ -1,0 +1,159 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lcg } from './helpers.js';
+import { solved, applyAlg, isSolved } from '../src/core/cube.js';
+import { referenceMemo, unsolvedLetters } from '../src/core/op.js';
+import { EDGE_LETTERS, CORNER_LETTERS } from '../src/core/speffz.js';
+import { LEVELS, newTrial, trialState, scrambleChunks, traceStatus, acceptLetter, hints, pairUp, solveSteps, hasParityTrial } from '../src/core/guided.js';
+
+const fill = (t, kind) => { for (let g = 0; g < 40 && !traceStatus(t, kind).done; g++) t.letters[kind].push(traceStatus(t, kind).suggestion); };
+const fillAll = (t) => { for (const k of LEVELS[t.level].kinds) fill(t, k); return t; };
+const solvedSet = (state, map) => Object.values(map).every((i) => state[i] === solved()[i]);
+
+test('level 2 never needs parity', () => {
+  const rng = lcg(3);
+  for (let i = 0; i < 100; i++) assert.equal(referenceMemo(trialState(newTrial(2, rng))).parity, false);
+});
+
+test('newTrial starts in the prepare phase', () => {
+  const t = newTrial(1, lcg(1));
+  assert.deepEqual({ v: t.v, level: t.level, phase: t.phase, step: t.step, letters: t.letters }, { v: 1, level: 1, phase: 'prepare', step: 0, letters: { edges: [], corners: [] } });
+  assert.ok(t.scramble.split(' ').length >= 15);
+});
+
+test('following the suggestions reproduces referenceMemo', () => {
+  const rng = lcg(11);
+  for (let i = 0; i < 50; i++) {
+    const t = newTrial(3, rng);
+    const ref = referenceMemo(trialState(t));
+    for (const k of ['edges', 'corners']) {
+      for (let g = 0; g < 40 && !traceStatus(t, k).done; g++) {
+        const s = traceStatus(t, k).suggestion;
+        assert.ok(acceptLetter(t, k, s));
+        t.letters[k].push(s);
+      }
+    }
+    assert.deepEqual(t.letters, { edges: ref.edges, corners: ref.corners });
+  }
+});
+
+test('first lookAt is the buffer, then the last letter', () => {
+  const t = newTrial(3, lcg(5));
+  assert.equal(traceStatus(t, 'edges').lookAt, 'B');
+  assert.equal(traceStatus(t, 'corners').lookAt, 'A');
+  const first = traceStatus(t, 'edges').suggestion;
+  t.letters.edges.push(first);
+  assert.equal(traceStatus(t, 'edges').lookAt, first);
+});
+
+test('a wrong letter is refused', () => {
+  const t = newTrial(1, lcg(5));
+  const st = traceStatus(t, 'edges');
+  const wrong = unsolvedLetters(trialState(t), 'edges').find((l) => l !== st.suggestion && st.expected !== null);
+  assert.equal(acceptLetter(t, 'edges', wrong), false);
+  assert.equal(acceptLetter(t, 'edges', 'B'), false);
+});
+
+test('a different cycle break is accepted and used', () => {
+  const rng = lcg(21);
+  let checked = 0;
+  for (let i = 0; i < 60 && checked < 5; i++) {
+    const t = newTrial(3, rng);
+    let broke = false;
+    for (let g = 0; g < 40 && !traceStatus(t, 'edges').done; g++) {
+      const st = traceStatus(t, 'edges');
+      let l = st.suggestion;
+      if (st.isBreak && !broke) {
+        const sim = solveSteps({ ...t, letters: { edges: t.letters.edges, corners: [] } });
+        const now = sim.length ? sim[sim.length - 1].after : trialState(t);
+        const options = unsolvedLetters(now, 'edges');
+        l = options[options.length - 1];
+        broke = true;
+      }
+      assert.ok(acceptLetter(t, 'edges', l), l);
+      t.letters.edges.push(l);
+    }
+    if (!broke) continue;
+    fill(t, 'corners');
+    const steps = solveSteps(t);
+    assert.ok(isSolved(steps[steps.length - 1].after));
+    checked++;
+  }
+  assert.ok(checked >= 3, 'trovate abbastanza prove con un ciclo da spezzare');
+});
+
+test('solveSteps solve the trained part, step by step', () => {
+  for (const level of [1, 2, 3]) {
+    const rng = lcg(100 + level);
+    for (let i = 0; i < 50; i++) {
+      const t = fillAll(newTrial(level, rng));
+      const start = trialState(t);
+      const steps = solveSteps(t);
+      let prev = start;
+      for (const s of steps) {
+        assert.equal(s.before, prev);
+        assert.equal(s.after, applyAlg(s.before, s.alg));
+        prev = s.after;
+      }
+      const end = prev;
+      assert.equal(steps.some((s) => s.kind === 'parity'), level === 3 && t.letters.edges.length % 2 === 1);
+      assert.equal(hasParityTrial(t), level === 3 && t.letters.edges.length % 2 === 1);
+      if (level === 3) assert.ok(isSolved(end));
+      if (level === 1) assert.ok(solvedSet(end, EDGE_LETTERS));
+      if (level === 2) {
+        assert.ok(solvedSet(end, CORNER_LETTERS));
+        assert.ok(Object.values(EDGE_LETTERS).every((idx) => end[idx] === start[idx]));
+      }
+    }
+  }
+});
+
+test('solve step display uses separators', () => {
+  const t = fillAll(newTrial(3, lcg(9)));
+  for (const s of solveSteps(t)) {
+    if (s.kind === 'parity') assert.equal(s.display, 'Parità');
+    else assert.match(s.display, s.kind === 'edges' ? /T-perm/ : /Y-perm/);
+  }
+});
+
+test('pairUp and chunks', () => {
+  assert.deepEqual(pairUp(['A', 'B', 'C']), ['AB', 'C']);
+  assert.deepEqual(pairUp([]), []);
+  assert.deepEqual(scrambleChunks("R U F D L B R'", 4), ['R U F D', "L B R'"]);
+});
+
+test('already solved kind', () => {
+  const t = { ...newTrial(3, lcg(2)), scramble: 'M2 U2 M2 U2' };
+  assert.equal(traceStatus(t, 'corners').done, true);
+  fillAll(t);
+  const steps = solveSteps(t);
+  assert.ok(!steps.some((s) => s.kind === 'corners'));
+  assert.ok(isSolved(steps[steps.length - 1].after));
+});
+
+test('hints are Italian and progressive', () => {
+  const t = newTrial(3, lcg(4));
+  const st = traceStatus(t, 'edges');
+  const hs = hints(t, 'edges');
+  assert.equal(hs.length, 3);
+  for (const c of st.colors) assert.ok(hs[0].includes(c), c);
+  assert.ok(hs[2].includes(st.suggestion));
+});
+
+test('hints at a cycle break talk about breaking the cycle', () => {
+  const rng = lcg(31);
+  for (let i = 0; i < 40; i++) {
+    const t = newTrial(3, rng);
+    for (let g = 0; g < 40 && !traceStatus(t, 'edges').done; g++) {
+      const st = traceStatus(t, 'edges');
+      if (st.isBreak) {
+        assert.equal(st.expected, null);
+        assert.match(hints(t, 'edges')[0], /ciclo/);
+        assert.ok(hints(t, 'edges')[2].includes(st.suggestion));
+        return;
+      }
+      t.letters.edges.push(st.suggestion);
+    }
+  }
+  assert.fail('nessun ciclo da spezzare trovato');
+});

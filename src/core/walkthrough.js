@@ -2,12 +2,12 @@
 import { solved, applyAlg, invertAlg } from './cube.js';
 import { edgeSwapAlg, EDGE_SETUPS, referenceMemo } from './op.js';
 import { EDGE_LETTERS } from './speffz.js';
+import { COLOR_NAMES as COLOR } from './guided.js';
 
 // Uno stato costruito apposta: 4 spigoli sul lato sinistro, preparazioni semplici (L', L2, L, nessuna).
 const EXAMPLE_MEMO = ['L', 'X', 'R', 'D'];
 export const WALKTHROUGH_STATE = applyAlg(solved(), invertAlg(EXAMPLE_MEMO.map(edgeSwapAlg).join(' ')));
 
-const COLOR = { U: 'bianco', F: 'verde', R: 'rosso', B: 'blu', L: 'arancione', D: 'giallo' };
 
 export function walkthroughSteps(state) {
   const memo = referenceMemo(state).edges;
