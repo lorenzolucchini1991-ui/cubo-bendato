@@ -103,3 +103,4 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .recall-list { margin: .4rem 0 0; padding-left: 1.2rem; }
 .recall-list .ok { color: #145c33; }
 .recall-list .bad { color: #7d2318; font-weight: 600; }
+.solve-recipe li { margin: .35rem 0; }
