@@ -5,7 +5,7 @@ import { renderIso } from '../cubeview.js';
 import { mountPlayer } from '../player.js';
 import { navRow } from '../pages/guided.js';
 
-const SPOT = { edges: 'il posto di scambio (lo spigolo sopra a sinistra, lettera D)', corners: 'il posto di scambio (l\'angolo sopra davanti a destra, lettera C)' };
+const SPOT = { edges: 'nel posto di scambio (lo spigolo sopra a sinistra, lettera D)', corners: 'nel posto di scambio (l\'angolo sopra davanti a destra, lettera C)' };
 const ALG = { edges: 'T-perm', corners: 'Y-perm' };
 const NEXT_LESSON = { 1: 5, 2: 6, 3: 8 };
 
@@ -44,11 +44,11 @@ export function mount(c, ctx, api) {
         h('p', {}, h('span', { class: 'alg' }, s.alg)));
     } else if (s.setup) {
       content.append(h('ol', { class: 'solve-recipe' },
-        h('li', {}, 'Preparazione: ', h('span', { class: 'alg' }, s.setup), ` — porta il pezzo in ${SPOT[s.kind]}.`),
+        h('li', {}, 'Preparazione: ', h('span', { class: 'alg' }, s.setup), ` — porta il pezzo ${SPOT[s.kind]}.`),
         h('li', {}, `${ALG[s.kind]}.`),
         h('li', {}, 'Preparazione al contrario: ', h('span', { class: 'alg' }, s.display.split(' · ')[2]), '.')));
     } else {
-      content.append(h('p', {}, `Il pezzo è già in ${SPOT[s.kind]}: basta la ${ALG[s.kind]}.`));
+      content.append(h('p', {}, `Il pezzo è già ${SPOT[s.kind]}: basta la ${ALG[s.kind]}.`));
     }
     content.append(h('p', { class: 'gentle' }, 'Se hai un dubbio, guarda tutte le mosse sul cubo virtuale:'));
     mountPlayer(content, s.before, s.alg);

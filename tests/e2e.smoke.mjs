@@ -71,6 +71,41 @@ try {
   await page.waitForSelector('[data-exercise="review"] svg');
   assert.equal(await page.locator('.exercise').count(), 3);
 
+  // Prova guidata, livello 1: dall'inizio alla fine, con gli aiuti.
+  await page.goto(URL_ + '#/lezione/4');
+  await page.getByRole('link', { name: 'Apri la prova guidata (livello 1)' }).click();
+  await page.locator('.guided-level.suggested').getByRole('button', { name: 'Inizia' }).click();
+  await page.getByRole('button', { name: 'Ho il cubo in mano ▶' }).click();
+  await page.getByRole('button', { name: 'Fatto ▶' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Riprendi la prova' }).click();
+  assert.match(await page.locator('.guided-step h2').textContent(), /gruppo 2 di/);
+  while (await page.getByRole('button', { name: 'Fatto ▶' }).count()) { await page.getByRole('button', { name: 'Fatto ▶' }).click(); await page.waitForTimeout(80); }
+  await page.getByRole('button', { name: 'È uguale, andiamo avanti ▶' }).click();
+  await page.getByRole('button', { name: 'Cominciamo ▶' }).click();
+  let first = true;
+  for (let g = 0; g < 40; g++) {
+    await page.waitForTimeout(80);
+    if (await page.getByText('Hai trovato tutte').count()) break;
+    const inp = page.getByLabel('Lettera trovata');
+    if (first) { await inp.fill('B'); await inp.press('Enter'); assert.equal(await page.locator('.hint').count(), 1); first = false; }
+    while (!(await page.locator('.hint-answer').count())) await page.getByRole('button', { name: 'Aiuto' }).click();
+    await inp.fill(await page.locator('.hint-answer').textContent());
+    await inp.press('Enter');
+    assert.match(await page.locator('.feedback.ok').textContent(), /Giusto/);
+    await page.getByRole('button', { name: 'Prossima lettera ▶' }).click();
+  }
+  await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  for (let g = 0; g < 20 && !(await page.getByRole('button', { name: /Iniziamo/ }).count()); g++) { await page.locator('.guided-nav button.primary').last().click(); await page.waitForTimeout(80); }
+  await page.getByRole('button', { name: /Iniziamo/ }).click();
+  for (let g = 0; g < 30; g++) {
+    await page.getByRole('button', { name: 'Fatto ▶' }).click();
+    if (await page.getByRole('button', { name: 'Ho finito ▶' }).count()) { await page.getByRole('button', { name: 'Ho finito ▶' }).click(); break; }
+    await page.getByRole('button', { name: 'È uguale, prossimo passo ▶' }).click();
+  }
+  await page.getByText('Gli spigoli sono a posto').waitFor();
+
   // Promemoria: posizioni, algoritmi con cubo virtuale, mappe delle lettere.
   await page.goto(URL_ + '#/promemoria');
   await page.waitForSelector('.cheat-alg');
@@ -88,7 +123,7 @@ try {
   assert.equal(await page.getByLabel('Parola per AB').inputValue(), 'abat-jour');
 
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const route of ['#/', '#/lezione/2', '#/palestra', '#/promemoria', '#/dizionario']) {
+  for (const route of ['#/', '#/lezione/2', '#/palestra', '#/prova', '#/promemoria', '#/dizionario']) {
     await page.goto(URL_ + route);
     await page.waitForTimeout(400);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

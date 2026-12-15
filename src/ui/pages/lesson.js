@@ -89,6 +89,12 @@ export function render(root, app, nStr) {
       h('div', { class: 'row' }, h('button', { type: 'button', onclick: roll }, 'Nuova mescolata'))));
   }
 
+  if (lesson.guided) {
+    root.append(h('section', { class: 'card guided-link' }, h('h2', { style: 'margin-top:0' }, 'Fai una prova guidata'),
+      h('p', {}, 'Una prova completa su una mescolata nuova, passo per passo: ti dico dove guardare, ti aiuto con le lettere e le parole, e ti accompagno nella risoluzione.'),
+      h('a', { class: 'btn primary', href: `#/prova/livello/${lesson.guided}` }, `Apri la prova guidata (livello ${lesson.guided})`)));
+  }
+
   for (const id of lesson.exercises) {
     const slot = h('section', { class: 'card exercise', 'data-exercise': id });
     root.append(slot);

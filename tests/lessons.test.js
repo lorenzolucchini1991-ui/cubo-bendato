@@ -86,3 +86,11 @@ test('lessons 3 and 5 offer the empty-cube letter exercise', () => {
   assert.ok(LESSONS[2].exercises.includes('letterFill:edges'));
   assert.ok(LESSONS[4].exercises.includes('letterFill:corners'));
 });
+
+test('lessons 4,5,7,8 link a guided level', () => {
+  assert.equal(LESSONS[3].guided, 1);
+  assert.equal(LESSONS[4].guided, 2);
+  assert.equal(LESSONS[6].guided, 3);
+  assert.equal(LESSONS[7].guided, 3);
+  assert.equal(LESSONS[0].guided, undefined);
+});

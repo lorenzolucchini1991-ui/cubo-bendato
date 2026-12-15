@@ -61,6 +61,7 @@ export const LESSONS = [
   },
   {
     n: 4,
+    guided: 1,
     estimate: 'di solito 1–2 settimane',
     title: 'Gli spigoli a occhi aperti',
     intro: 'Il "buffer" degli spigoli è lo spigolo sopra a destra (lettera B). Guardi che pezzo c\'è nel buffer, leggi dove deve andare (una lettera), lo porti a sinistra sopra con una breve preparazione, fai la T-perm e annulli la preparazione. Ripeti finché il buffer contiene il suo pezzo.',
@@ -79,6 +80,7 @@ export const LESSONS = [
   },
   {
     n: 5,
+    guided: 2,
     estimate: 'di solito 1–2 settimane',
     title: 'Gli angoli',
     intro: 'Stessa idea degli spigoli. Il buffer degli angoli è l\'angolo sopra, dietro a sinistra (lettera A); lo scambio avviene con l\'angolo davanti a destra (lettera C) grazie alla Y-perm. Le lettere degli angoli: su ogni faccia si parte dall\'angolo in alto a sinistra e si gira in senso orario.',
@@ -107,6 +109,7 @@ export const LESSONS = [
   },
   {
     n: 7,
+    guided: 3,
     estimate: 'di solito una settimana (puoi iniziare la palestra molto prima)',
     title: 'La memoria',
     intro: 'Una risoluzione bendato ha circa 20 lettere. Le raggruppi a coppie e ogni coppia diventa una parola: MA = mare, GO = gomma. Poi colleghi le parole in una piccola storia buffa. Le ricordi per due minuti e poi le dimentichi.',
@@ -120,6 +123,7 @@ export const LESSONS = [
   },
   {
     n: 8,
+    guided: 3,
     estimate: 'di solito 1–3 settimane',
     title: 'Prima risoluzione bendato',
     intro: 'Ci siamo. Mescola il cubo, memorizza con calma tutto il tempo che vuoi, poi bendati (o chiudi gli occhi) e risolvi. Segna ogni tentativo nel diario, riuscito o no: anche i tentativi falliti insegnano.',
