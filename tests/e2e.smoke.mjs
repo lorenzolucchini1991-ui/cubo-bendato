@@ -36,6 +36,13 @@ try {
   assert.equal(await player.locator('.move.done').count(), 14);
   assert.equal(await page.locator('.before-after').count(), await page.locator('.player').count());
 
+  // Lezione 3: mappa delle lettere con 24 lettere sugli spigoli.
+  await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('cubo-bendato:v1')); p.lessons[2].forced = true; localStorage.setItem('cubo-bendato:v1', JSON.stringify(p)); });
+  await page.goto(URL_ + '#/lezione/3');
+  await page.reload();
+  await page.waitForSelector('.letter-map');
+  assert.equal(await page.locator('.letter-map .net-label').count(), 24);
+
   // Lezione 4: esempio guidato passo per passo.
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('cubo-bendato:v1')); for (let n = 1; n <= 3; n++) p.lessons[n].forced = true; localStorage.setItem('cubo-bendato:v1', JSON.stringify(p)); });
   await page.goto(URL_ + '#/lezione/4');

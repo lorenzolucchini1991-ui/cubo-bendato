@@ -1,5 +1,5 @@
 // Service worker: tutto in cache, così il sito funziona anche senza connessione.
-const CACHE = 'cubo-bendato-v4'; // cambia il numero a ogni aggiornamento, così i telefoni scaricano la versione nuova
+const CACHE = 'cubo-bendato-v5'; // cambia il numero a ogni aggiornamento, così i telefoni scaricano la versione nuova
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'src/main.js', 'src/core/cube.js', 'src/core/speffz.js', 'src/core/scramble.js', 'src/core/op.js', 'src/core/progress.js', 'src/core/repetition.js', 'src/core/memory.js', 'src/core/walkthrough.js',

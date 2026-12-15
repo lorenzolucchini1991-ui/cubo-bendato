@@ -71,3 +71,8 @@ test('lesson 2 gives chunks for both T-perm and Y-perm', () => {
   const tip = LESSONS[1].sections.find((x) => x.title === 'Un consiglio').text;
   assert.ok(tip.includes("R U R' U'") && tip.includes("F R U' R' U' R U R' F'"));
 });
+
+test('lessons 3 and 5 open with the letter map', () => {
+  assert.equal(LESSONS[2].sections[0].widget, 'letterMap:edges');
+  assert.ok(LESSONS[4].sections.some((s) => s.widget === 'letterMap:corners'));
+});

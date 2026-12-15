@@ -46,3 +46,6 @@ export const CORNER_PIECES = piecesOf(CORNER_LETTERS);
 
 export const edgePieceOf = (letter) => EDGE_PIECES.find((p) => p.includes(letter));
 export const cornerPieceOf = (letter) => CORNER_PIECES.find((p) => p.includes(letter));
+
+// Indice dell'adesivo → lettera, per disegnare la mappa delle lettere.
+export const letterLabels = (kind) => (kind === 'edges' ? { ...EDGE_BY_INDEX } : { ...CORNER_BY_INDEX });

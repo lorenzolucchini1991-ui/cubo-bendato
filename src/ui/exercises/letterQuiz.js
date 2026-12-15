@@ -4,6 +4,7 @@ import { renderNet } from '../cubeview.js';
 import { solved } from '../../core/cube.js';
 import { LETTERS, edgeStickerOf, cornerStickerOf, letterOfEdgeSticker, letterOfCornerSticker } from '../../core/speffz.js';
 import { record, pickNext } from '../../core/repetition.js';
+import { letterLabels } from '../../core/speffz.js';
 
 const GROUPS = [['Sopra', 0], ['Sinistra', 4], ['Davanti', 8], ['Destra', 12], ['Dietro', 16], ['Sotto', 20]];
 const SESSION = 24;
@@ -17,11 +18,19 @@ export function mount(container, ctx, { kind }) {
   let current = null;
 
   const tabs = h('div', { class: 'tabs' });
+  const mapBox = h('div');
+  let mapOpen = false;
+  const mapBtn = h('button', { type: 'button', onclick: () => {
+    mapOpen = !mapOpen;
+    mapBtn.textContent = mapOpen ? 'Nascondi la mappa' : 'Mostra la mappa delle lettere';
+    mapBox.replaceChildren(mapBtn, ...(mapOpen ? [h('div', { class: 'letter-map' }, renderNet(solved(), { labels: letterLabels(kind), size: 30 }))] : []));
+  } }, 'Mostra la mappa delle lettere');
+  mapBox.append(mapBtn);
   const stage = h('div');
   const feedback = h('div');
   container.append(h('h2', { style: 'margin-top:0' }, `Quiz: le lettere degli ${name}`),
     h('p', { class: 'gentle' }, 'Scegli una faccia per imparare 4 lettere alla volta, oppure "Tutte" per una sessione completa di 24 domande. Nessun tempo limite.'),
-    tabs, stage, feedback);
+    tabs, mapBox, stage, feedback);
 
   const pool = () => (group === null ? LETTERS : LETTERS.slice(group, group + 4));
   const statKey = (l) => `${kind}:${l}`;

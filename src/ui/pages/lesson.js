@@ -7,6 +7,7 @@ import { mountPlayer } from '../player.js';
 import { EXERCISES } from '../exercises/index.js';
 import { renderNet, renderIso } from '../cubeview.js';
 import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
+import { letterLabels } from '../../core/speffz.js';
 
 // Contesto passato agli esercizi: leggono e aggiornano i progressi e i contatori della lezione.
 export function lessonContext(app, n) {
@@ -37,6 +38,11 @@ function mountWalkthrough(card) {
   draw();
 }
 
+// Lo sviluppo del cubo risolto con la lettera scritta su ogni spigolo o angolo.
+export function letterMap(kind) {
+  return h('div', { class: 'letter-map' }, renderNet(solved(), { labels: letterLabels(kind), size: 34 }));
+}
+
 function startState(section) {
   if (section.start === 'case') return applyAlg(applyAlg(solved(), 'z2'), invertAlg(section.alg));
   return solved();
@@ -61,6 +67,7 @@ export function render(root, app, nStr) {
   for (const s of lesson.sections) {
     const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
     if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
+    if (s.widget?.startsWith('letterMap:')) card.append(letterMap(s.widget.split(':')[1]));
     if (s.alg) {
       const before = startState(s);
       card.append(h('div', { class: 'before-after' },

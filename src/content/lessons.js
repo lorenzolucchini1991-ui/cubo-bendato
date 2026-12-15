@@ -46,6 +46,7 @@ export const LESSONS = [
     title: 'Le lettere degli spigoli',
     intro: 'Ogni adesivo del cubo ha una lettera. Sugli spigoli: sopra A B C D, poi sinistra E F G H, davanti I J K L, destra M N O P, dietro Q R S T, sotto U V W X. Su ogni faccia si parte dall\'alto e si gira in senso orario.',
     sections: [
+      { title: 'La mappa delle lettere', text: 'Qui sotto il cubo è aperto come una croce: al centro la faccia verde (davanti), sopra la bianca, a sinistra l\'arancione, a destra la rossa, poi la blu (dietro) e sotto la gialla. Su ogni spigolo è scritta la sua lettera. Prendi il cubo con il bianco sopra e il verde davanti e trova le stesse lettere: per esempio la B è sulla faccia bianca, nel quadratino a destra del centro, e la I è sulla faccia verde, nel quadratino sopra il centro.', widget: 'letterMap:edges' },
       { title: 'Come leggere una faccia', text: 'Guardando la faccia di fronte: lato in alto = prima lettera, poi destra, basso, sinistra. Le facce laterali si guardano con il bianco in alto; la faccia sotto si guarda inclinando il cubo verso di te, con il verde in alto.' },
       { title: 'Un gruppo alla volta', text: 'Il quiz ti propone una faccia alla volta (4 lettere). Quando le sai, passa alla successiva. Pochi minuti al giorno bastano.' },
       { title: 'Inizia anche la palestra', text: 'Da oggi puoi aprire ogni tanto la Palestra e fare qualche "Coppie → parole": il tuo dizionario cresce piano piano e alla lezione 7 sarai già avanti.' },
@@ -78,6 +79,7 @@ export const LESSONS = [
     title: 'Gli angoli',
     intro: 'Stessa idea degli spigoli. Il buffer degli angoli è l\'angolo sopra, dietro a sinistra (lettera A); lo scambio avviene con l\'angolo davanti a destra (lettera C) grazie alla Y-perm. Le lettere degli angoli: su ogni faccia si parte dall\'angolo in alto a sinistra e si gira in senso orario.',
     sections: [
+      { title: 'La mappa delle lettere degli angoli', text: 'Stessa idea degli spigoli, ma sugli angoli: su ogni faccia A-B-C-D (e così via) partono dall\'angolo in alto a sinistra e girano in senso orario. Ogni angolo ha tre adesivi, quindi tre lettere: per esempio l\'angolo sopra, dietro a sinistra ha A (sulla faccia bianca), E (sull\'arancione) e R (sulla blu).', widget: 'letterMap:corners' },
       { title: 'Lo scambio con la lettera C', text: 'La lettera C non ha preparazione: basta la Y-perm.', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", start: 'solved' },
       { title: 'Un esempio: lettera P', text: 'Per la lettera P la preparazione è F\'. Quindi: F\', Y-perm, F.', display: "F' · Y-perm · F", alg: "F' F R U' R' U' R U R' F' R U R' U' R' F R F' F", start: 'solved' },
       { title: 'Angoli girati', text: 'Un angolo al suo posto ma girato si sistema come lo spigolo capovolto: si spezza il ciclo su di lui.' },

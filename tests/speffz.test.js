@@ -32,3 +32,13 @@ test('pieces group the right letters', () => {
     assert.equal(CORNER_PIECES.filter((p) => p.includes(l)).length, 1);
   }
 });
+
+test('letterLabels maps every edge/corner sticker to its letter (for the letter map)', async () => {
+  const { letterLabels } = await import('../src/core/speffz.js');
+  const e = letterLabels('edges'), c = letterLabels('corners');
+  assert.equal(Object.keys(e).length, 24);
+  assert.equal(Object.keys(c).length, 24);
+  assert.equal(e[5], 'B');
+  assert.equal(c[0], 'A');
+  assert.equal(e[19], 'I'); // spigolo in alto sulla faccia davanti
+});

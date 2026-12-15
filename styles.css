@@ -68,3 +68,4 @@ input[type=text], input[type=number], textarea, select { font: inherit; padding:
 .dict button { padding: .1rem .4rem; font-size: .8rem; }
 table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.diary th { padding: .4rem; border-bottom: 1px solid var(--line); text-align: left; }
 @media (max-width: 520px) { h1 { font-size: 1.35rem; } .scramble { font-size: 1.1rem; } main { padding: 1rem .75rem 3rem; } }
+.letter-map svg { width: 100%; max-width: 440px; height: auto; display: block; margin: .5rem auto; }

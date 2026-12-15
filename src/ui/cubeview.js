@@ -11,13 +11,18 @@ function sticker(state, idx, highlight, attrs) {
   return svg(attrs.points ? 'polygon' : 'rect', { ...attrs, fill: COLORS[state[idx]] ?? '#888', stroke: hl ? '#000' : '#222', 'stroke-width': hl ? 3.5 : 1, 'data-idx': idx, class: hl ? 'sticker hl' : 'sticker' });
 }
 
-export function renderNet(state, { highlight = [], size = 18 } = {}) {
+export function renderNet(state, { highlight = [], size = 18, labels = {} } = {}) {
   const pos = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] };
   const root = svg('svg', { viewBox: `0 0 ${12 * size + 4} ${9 * size + 4}`, class: 'cube-net', role: 'img', 'aria-label': 'Sviluppo del cubo' });
   for (const [f, [cx, cy]] of Object.entries(pos)) {
     for (let i = 0; i < 9; i++) {
       const idx = FACE_BASE[f] + i;
       root.append(sticker(state, idx, highlight, { x: 2 + (cx + (i % 3)) * size, y: 2 + (cy + Math.floor(i / 3)) * size, width: size, height: size, rx: 2 }));
+      if (labels[idx]) {
+        const t = svg('text', { x: 2 + (cx + (i % 3) + 0.5) * size, y: 2 + (cy + Math.floor(i / 3) + 0.5) * size, 'font-size': size * 0.62, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#111', stroke: '#fff', 'stroke-width': size * 0.12, 'paint-order': 'stroke', class: 'net-label' });
+        t.textContent = labels[idx];
+        root.append(t);
+      }
     }
   }
   return root;
