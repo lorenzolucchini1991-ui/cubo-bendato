@@ -1,6 +1,6 @@
 // Fase 2: trovare le lettere una alla volta, con aiuti a gradini.
 import { h, clone } from '../dom.js';
-import { LEVELS, traceStatus, acceptLetter, hints, pairUp, trialState, hasParityTrial } from '../../core/guided.js';
+import { LEVELS, traceStatus, acceptLetter, hints, pairUp, trialState, hasParityTrial, wrongReason } from '../../core/guided.js';
 import { placeOf } from '../../core/letterFill.js';
 import { EDGE_LETTERS, CORNER_LETTERS } from '../../core/speffz.js';
 import { record } from '../../core/repetition.js';
@@ -83,6 +83,7 @@ export function mount(c, ctx, api) {
     box.append(h('p', {}, where),
       h('p', {}, `Di che colori è il pezzo? L'adesivo che vedi in quel posto, sul cubo risolto, dove starebbe? Scrivi la lettera di quel posto.`));
   }
+  const backBtn = h('button', { type: 'button', onclick: removeLast }, letters.length ? '◀ Togli l\'ultima lettera' : '◀ Indietro');
   const input = h('input', { type: 'text', maxlength: '1', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': 'Lettera trovata', class: 'guided-input' });
   const answer = () => {
     const v = input.value.trim().toUpperCase();
@@ -96,10 +97,15 @@ export function mount(c, ctx, api) {
         ? `Giusto: hai spezzato il ciclo con ${v}. Ora si continua guardando il posto ${v}.`
         : `Giusto! L'adesivo ${st.stickerColor} del pezzo ${st.colors.join('-')} va nel posto ${v}. Ora guarderai il posto ${v}.`;
       input.disabled = true;
+      backBtn.textContent = '◀ Togli l\'ultima lettera';
       feedback.replaceChildren(h('div', { class: 'feedback ok' }, why), navRow(api, { back: false, next: 'Prossima lettera ▶', onNext: () => api.redraw() }));
       feedback.querySelector('button.primary')?.focus();
     } else {
-      feedback.replaceChildren(h('div', { class: 'feedback bad' }, `${v} non è la lettera giusta. Nessun problema: ecco un aiuto.`));
+      const reason = wrongReason(t, kind, v);
+      const why = reason === 'buffer'
+        ? ` ${v} è una lettera del buffer: il pezzo del buffer non si scrive mai, perché è il pezzo con cui fai gli scambi.`
+        : reason === 'solved' ? ` Il pezzo con la lettera ${v} è già al suo posto: non serve toccarlo.` : '';
+      feedback.replaceChildren(h('div', { class: 'feedback bad' }, `${v} non è la lettera giusta.${why} Nessun problema: ecco un aiuto.`));
       input.select();
       showHint();
     }
@@ -116,7 +122,7 @@ export function mount(c, ctx, api) {
     h('button', { type: 'button', class: 'primary', onclick: answer }, 'Rispondi'),
     h('button', { type: 'button', onclick: showHint }, 'Aiuto')));
   c.append(h('div', { class: 'row guided-nav' },
-    h('button', { type: 'button', onclick: removeLast }, letters.length ? '◀ Togli l\'ultima lettera' : '◀ Indietro'),
+    backBtn,
     h('span', { class: 'gentle' }, `Ricorda: dopo ogni lettera guardi il posto di quella lettera. Le lettere diventano scambi con la ${ALG[kind]}.`)));
   input.focus({ preventScroll: true });
 }

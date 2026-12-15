@@ -1,6 +1,6 @@
 // Fase 3: dalle lettere alle parole, poi la storia e il ripasso.
 import { h, clone } from '../dom.js';
-import { pairUp, wordSteps } from '../../core/guided.js';
+import { pairUp, wordSteps, sceneKey } from '../../core/guided.js';
 import { wordFor } from '../../core/memory.js';
 import { normalizeLetters } from '../../core/op.js';
 import { SUGGESTED } from '../../content/words.js';
@@ -62,7 +62,7 @@ export function mount(c, ctx, api) {
 
   if (st.type === 'scene') {
     const a = words[st.i], b = words[st.i + 1];
-    const key = `${st.kind}:${st.i}`;
+    const key = sceneKey(st.kind, pairs, st.i);
     const total = Math.max(1, words.length - 1);
     c.append(h('h2', { style: 'margin-top:0' }, `La storia degli ${NAME[st.kind]} · scena ${st.i + 1} di ${total}`),
       st.i === 0 ? h('p', {}, 'Ora colleghiamo le parole in una storia, due alla volta. Ogni scena contiene la parola di prima e quella dopo, così una ti porta all\'altra.') : '',
@@ -80,7 +80,7 @@ export function mount(c, ctx, api) {
   const showStory = () => {
     area.replaceChildren(
       h('p', {}, 'Chiudi gli occhi e ripercorri la storia dall\'inizio alla fine, scena per scena. Poi premi il pulsante: le parole si nascondono e provi a riscrivere le lettere.'),
-      h('ol', { class: 'story' }, ...words.map((w, i) => h('li', {}, h('b', {}, w), ' ', h('span', { class: 'chip' }, pairs[i]), t.words[`${st.kind}:${i}`] ? h('div', { class: 'gentle' }, t.words[`${st.kind}:${i}`]) : ''))),
+      h('ol', { class: 'story' }, ...words.map((w, i) => h('li', {}, h('b', {}, w), ' ', h('span', { class: 'chip' }, pairs[i]), t.words[sceneKey(st.kind, pairs, i)] ? h('div', { class: 'gentle' }, t.words[sceneKey(st.kind, pairs, i)]) : ''))),
       h('button', { type: 'button', class: 'primary', onclick: ask }, 'Nascondi e prova a ricordare'));
   };
   const ask = () => {

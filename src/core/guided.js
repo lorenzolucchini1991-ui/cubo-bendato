@@ -26,7 +26,7 @@ export function newTrial(level, rng = Math.random) {
     const memo = referenceMemo(applyAlg(solved(), scramble));
     if (level === 2 && memo.parity) continue;
     if (LEVELS[level].kinds.some((k) => memo[k].length === 0)) continue;
-    return { v: 1, level, scramble, phase: 'prepare', step: 0, letters: { edges: [], corners: [] }, words: {}, solveIndex: 0 };
+    return { v: 1, level, scramble, phase: 'prepare', step: 0, letters: { edges: [], corners: [] }, words: {} };
   }
 }
 
@@ -124,3 +124,13 @@ export function wordSteps(trial) {
   }
   return steps.length ? steps : [{ kind: null, type: 'none' }];
 }
+
+// Perché una lettera non va bene: 'buffer' (lettera del pezzo buffer), 'solved' (pezzo già a posto), oppure null.
+export function wrongReason(trial, kind, letter) {
+  if (K[kind].buffer.includes(letter)) return 'buffer';
+  if (!(letter in K[kind].map)) return null;
+  return unsolvedLetters(simState(trial, kind), kind).includes(letter) ? null : 'solved';
+}
+
+// La chiave di una scena dipende dalle coppie, così se le lettere cambiano non si ripesca una scena vecchia.
+export const sceneKey = (kind, pairs, i) => `${kind}:${pairs[i]}>${pairs[i + 1] ?? ''}`;

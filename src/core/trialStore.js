@@ -9,7 +9,7 @@ const lettersOk = (a) => Array.isArray(a) && a.length <= 40 && a.every((l) => LE
 
 function valid(t) {
   if (!t || typeof t !== 'object' || t.v !== 1 || ![1, 2, 3].includes(t.level) || !PHASES.includes(t.phase)) return false;
-  if (!Number.isInteger(t.step) || t.step < 0 || !Number.isInteger(t.solveIndex) || t.solveIndex < 0) return false;
+  if (!Number.isInteger(t.step) || t.step < 0) return false;
   if (typeof t.scramble !== 'string' || !t.scramble.trim()) return false;
   try { parseAlg(t.scramble); } catch { return false; }
   if (!t.letters || !lettersOk(t.letters.edges) || !lettersOk(t.letters.corners)) return false;

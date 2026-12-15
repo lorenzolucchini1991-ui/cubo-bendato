@@ -169,3 +169,28 @@ test('wordSteps: words, one scene per link between words, then recall, for each 
   t.level = 1; t.letters = { edges: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], corners: ['X'] };
   assert.equal(wordSteps(t).filter((s) => s.kind === 'corners').length, 0, 'il livello 1 non usa gli angoli');
 });
+
+test('wrongReason explains buffer letters and already-solved pieces', async () => {
+  const { wrongReason } = await import('../src/core/guided.js');
+  const t = newTrial(3, lcg(12));
+  assert.equal(wrongReason(t, 'edges', 'B'), 'buffer');
+  assert.equal(wrongReason(t, 'edges', 'M'), 'buffer');
+  assert.equal(wrongReason(t, 'corners', 'R'), 'buffer');
+  const solvedPiece = ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'].find((l) => !unsolvedLetters(trialState(t), 'edges').includes(l));
+  if (solvedPiece) assert.equal(wrongReason(t, 'edges', solvedPiece), 'solved');
+  const st = traceStatus(t, 'edges');
+  const other = unsolvedLetters(trialState(t), 'edges').find((l) => l !== st.expected);
+  assert.equal(wrongReason(t, 'edges', other), null);
+});
+
+test('sceneKey depends on the letters, so changed letters do not reuse old scenes', async () => {
+  const { sceneKey } = await import('../src/core/guided.js');
+  assert.equal(sceneKey('edges', ['AB', 'CD', 'E'], 0), 'edges:AB>CD');
+  assert.equal(sceneKey('edges', ['AB', 'CD', 'E'], 1), 'edges:CD>E');
+  assert.equal(sceneKey('corners', ['FG'], 0), 'corners:FG>');
+  assert.notEqual(sceneKey('edges', ['AB', 'CX'], 0), sceneKey('edges', ['AB', 'CD'], 0));
+});
+
+test('newTrial has no unused fields', () => {
+  assert.equal('solveIndex' in newTrial(1, lcg(1)), false);
+});

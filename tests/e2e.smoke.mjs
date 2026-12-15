@@ -98,11 +98,14 @@ try {
     if (first) {
       await inp.fill('B'); await inp.press('Enter'); assert.equal(await page.locator('.hint').count(), 1); first = false;
       assert.ok(await inp.evaluate((el) => el.selectionStart === 0 && el.selectionEnd === 1), 'dopo un errore la lettera è selezionata, così si riscrive subito');
+      assert.match(await page.locator('.feedback.bad').textContent(), /buffer/, 'spiega perché la lettera del buffer non va');
+      var checkLabel = true;
     }
     while (!(await page.locator('.hint-answer').count())) await page.getByRole('button', { name: 'Aiuto' }).click();
     await inp.fill(await page.locator('.hint-answer').textContent());
     await inp.press('Enter');
     assert.match(await page.locator('.feedback.ok').textContent(), /Giusto/);
+    if (checkLabel) { assert.equal(await page.getByRole('button', { name: '◀ Togli l\'ultima lettera' }).count(), 1); checkLabel = false; }
     await page.getByRole('button', { name: 'Prossima lettera ▶' }).click();
   }
   await page.getByRole('button', { name: 'Avanti ▶' }).click();

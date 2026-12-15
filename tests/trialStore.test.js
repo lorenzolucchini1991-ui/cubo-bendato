@@ -33,3 +33,10 @@ test('storage that throws never breaks the page', () => {
   assert.equal(loadTrial(s), null);
   assert.doesNotThrow(() => clearTrial(s));
 });
+
+test('trials saved before solveIndex was removed still load', () => {
+  const s = mem();
+  const t = { ...newTrial(2, lcg(4)), solveIndex: 0 };
+  s.setItem(TRIAL_KEY, JSON.stringify(t));
+  assert.equal(loadTrial(s).level, 2);
+});
