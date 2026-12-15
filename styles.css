@@ -90,3 +90,7 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .guided-figure .cube-iso { max-width: 220px; }
 .guided-level.suggested { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 .guided-nav { margin-top: 1rem; }
+.pair-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.chip { font-family: ui-monospace, Menlo, monospace; font-weight: 700; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .45rem; letter-spacing: .08em; }
+.hint { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 10px; padding: .55rem .8rem; margin: .4rem 0; }
+.guided-input { max-width: 4.5rem; font-size: 1.3rem; text-align: center; text-transform: uppercase; }
