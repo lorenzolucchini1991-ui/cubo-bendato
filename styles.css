@@ -35,6 +35,16 @@ input[type=text], input[type=number], textarea, select { font: inherit; padding:
 .player-moves { font-family: ui-monospace, Menlo, monospace; display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; }
 .player-moves .move { padding: .1rem .35rem; border-radius: 6px; }
 .player-moves .move.current { background: var(--accent); color: #fff; }
+.player-moves .move.done { color: var(--muted); }
+.player-stage svg { width: 240px; }
+.move-big { font-size: 1.35rem; font-weight: 700; font-family: ui-monospace, Menlo, monospace; min-height: 1.6em; }
+.move-desc { max-width: 30rem; text-align: center; color: var(--ink); min-height: 3em; }
+.player-controls { flex-wrap: wrap; justify-content: center; }
+.before-after { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; margin: .5rem 0; }
+.before-after figure { margin: 0; text-align: center; }
+.before-after svg { width: 130px; height: auto; }
+.before-after figcaption { font-size: .85rem; color: var(--muted); }
+.ba-arrow { font-size: 1.6rem; color: var(--muted); }
 .player-controls { display: flex; gap: .4rem; }
 .cube-net { width: 100%; max-width: 380px; height: auto; display: block; }
 .cube-iso { width: 200px; height: auto; }

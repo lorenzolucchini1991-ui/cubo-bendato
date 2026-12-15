@@ -28,9 +28,13 @@ try {
 
   await page.click('a[href="#/lezione/2"]');
   const player = page.locator('.player').first();
+  assert.equal(await player.locator('.move-big').textContent(), 'Prossima mossa: R');
+  assert.match(await player.locator('.move-desc').textContent(), /faccia destra/);
+  assert.equal(await player.locator('.move-arrow').count(), 1);
   for (let i = 0; i < 14; i++) await player.getByTitle('Mossa successiva').click();
-  assert.equal(await player.locator('.move.current').textContent(), "F'");
-  assert.equal(await player.locator('.move.current').count(), 1);
+  assert.equal(await player.locator('.move-big').textContent(), 'Fatto!');
+  assert.equal(await player.locator('.move.done').count(), 14);
+  assert.equal(await page.locator('.before-after').count(), await page.locator('.player').count());
 
   // Lezione 4: esempio guidato passo per passo.
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('cubo-bendato:v1')); for (let n = 1; n <= 3; n++) p.lessons[n].forced = true; localStorage.setItem('cubo-bendato:v1', JSON.stringify(p)); });

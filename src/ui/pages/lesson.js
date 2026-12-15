@@ -5,7 +5,7 @@ import { solved, applyAlg, invertAlg } from '../../core/cube.js';
 import { randomScramble } from '../../core/scramble.js';
 import { mountPlayer } from '../player.js';
 import { EXERCISES } from '../exercises/index.js';
-import { renderNet } from '../cubeview.js';
+import { renderNet, renderIso } from '../cubeview.js';
 import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
 
 // Contesto passato agli esercizi: leggono e aggiornano i progressi e i contatori della lezione.
@@ -62,8 +62,13 @@ export function render(root, app, nStr) {
     const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
     if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
     if (s.alg) {
+      const before = startState(s);
+      card.append(h('div', { class: 'before-after' },
+        h('figure', {}, renderIso(before, { size: 20 }), h('figcaption', {}, s.start === 'case' ? 'Prima: cosa vedi sul cubo' : 'Prima')),
+        h('span', { class: 'ba-arrow', 'aria-hidden': 'true' }, '→'),
+        h('figure', {}, renderIso(applyAlg(before, s.alg), { size: 20 }), h('figcaption', {}, 'Dopo l\'algoritmo'))));
       card.append(h('p', {}, h('span', { class: 'alg' }, s.display ?? s.alg)));
-      mountPlayer(card, startState(s), s.alg);
+      mountPlayer(card, before, s.alg);
     }
     root.append(card);
   }
