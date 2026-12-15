@@ -2,7 +2,7 @@
 import { h, clone } from '../dom.js';
 import { COLORS } from '../cubeview.js';
 import { solved } from '../../core/cube.js';
-import { fillTargets, checkFill, placeOf } from '../../core/letterFill.js';
+import { fillTargets, checkFill, placeOf, randomFace } from '../../core/letterFill.js';
 import { letterOfEdgeSticker, letterOfCornerSticker } from '../../core/speffz.js';
 import { record } from '../../core/repetition.js';
 
@@ -56,7 +56,7 @@ export function mount(container, ctx, { kind }) {
     }
     board.replaceChildren(grid, h('div', { class: 'row' },
       h('button', { type: 'button', class: 'primary', onclick: check }, 'Controlla'),
-      h('button', { type: 'button', onclick: drawBoard }, 'Ricomincia')));
+      h('button', { type: 'button', onclick: () => { group = randomFace(group); drawTabs(); drawBoard(); } }, group === null ? 'Ricomincia' : 'Ricomincia con un\'altra faccia a caso')));
   }
 
   function check() {

@@ -29,3 +29,25 @@ test('placeOf describes where a letter is, in words', async () => {
   assert.equal(placeOf('corners', 'C'), 'faccia bianca, angolo in basso a destra');
   assert.equal(placeOf('corners', 'X'), 'faccia gialla, angolo in basso a sinistra');
 });
+
+test('randomFace picks another face, or keeps "all"', async () => {
+  const { randomFace } = await import('../src/core/letterFill.js');
+  const { lcg } = await import('./helpers.js');
+  const rng = lcg(3);
+  const seen = new Set();
+  for (let i = 0; i < 60; i++) {
+    const f = randomFace(8, rng);
+    assert.ok([0, 4, 12, 16, 20].includes(f), String(f));
+    seen.add(f);
+  }
+  assert.equal(seen.size, 5, 'tutte le altre facce prima o poi');
+  assert.equal(randomFace(null, rng), null);
+});
+
+test('quizKeys mixes edges and corners when asked', async () => {
+  const { quizKeys } = await import('../src/core/letterFill.js');
+  assert.deepEqual(quizKeys('edges', 0), ['edges:A', 'edges:B', 'edges:C', 'edges:D']);
+  assert.deepEqual(quizKeys('mixed', 4), ['edges:E', 'edges:F', 'edges:G', 'edges:H', 'corners:E', 'corners:F', 'corners:G', 'corners:H']);
+  assert.equal(quizKeys('mixed', null).length, 48);
+  assert.equal(quizKeys('corners', null).length, 24);
+});

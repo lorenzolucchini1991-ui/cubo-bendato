@@ -25,3 +25,18 @@ export function placeOf(kind, letter) {
   const i = LETTERS.indexOf(letter);
   return `faccia ${FACE_NAMES[Math.floor(i / 4)]}, ${(kind === 'edges' ? EDGE_SPOTS : CORNER_SPOTS)[i % 4]}`;
 }
+
+const FACE_STARTS = [0, 4, 8, 12, 16, 20];
+// "Ricomincia": un'altra faccia a caso (diversa da quella appena fatta); con "tutte" restano tutte.
+export function randomFace(current, rng = Math.random) {
+  if (current === null) return null;
+  const others = FACE_STARTS.filter((f) => f !== current);
+  return others[Math.floor(rng() * others.length)];
+}
+
+// Le domande del quiz: 'edges', 'corners' o 'mixed' (spigoli e angoli insieme), di una faccia o di tutte.
+export function quizKeys(kind, group) {
+  const letters = group === null ? LETTERS : LETTERS.slice(group, group + 4);
+  const kinds = kind === 'mixed' ? ['edges', 'corners'] : [kind];
+  return kinds.flatMap((k) => letters.map((l) => `${k}:${l}`));
+}

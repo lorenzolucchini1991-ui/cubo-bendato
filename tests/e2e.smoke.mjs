@@ -55,6 +55,10 @@ try {
   await cells.nth(3).fill('C');
   await fill.getByRole('button', { name: 'Controlla' }).click();
   assert.match(await fill.locator('.feedback').textContent(), /Tutte giuste: 4 su 4/);
+  await fill.getByRole('button', { name: 'Ricomincia con un\'altra faccia a caso' }).click();
+  const active = await fill.locator('.tabs button.active').textContent();
+  assert.notEqual(active, 'Bianca, sopra', 'ricomincia su un\'altra faccia');
+  assert.equal(await fill.locator('.fill-cell input').count(), 4);
   await fill.getByRole('button', { name: 'Tutte (24)' }).click();
   assert.equal(await fill.locator('.fill-cell input').count(), 24);
 
@@ -175,6 +179,26 @@ try {
   const seen = await quiz.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cubo-bendato:v1')).quizStats).reduce((a, s) => a + s.seen, 0));
   assert.equal(seen, 1, 'risposta contata due volte');
   await quiz.close();
+
+  // Quiz misto: domande sia sugli spigoli sia sugli angoli.
+  const mix = await browser.newPage();
+  mix.on('pageerror', (e) => errors.push(e.message));
+  await mix.goto(URL_ + '#/palestra');
+  const rev = mix.locator('[data-exercise="review"]');
+  await rev.getByRole('button', { name: 'Quiz misto: spigoli e angoli' }).click();
+  await rev.getByText('Quiz misto: spigoli e angoli insieme').waitFor();
+  const kinds = new Set();
+  for (let i = 0; i < 12; i++) {
+    const t = await rev.textContent();
+    if (/uno spigolo|dello spigolo/.test(t)) kinds.add('spigolo');
+    if (/un angolo|dell'angolo/.test(t)) kinds.add('angolo');
+    const inp = rev.getByLabel('Lettera');
+    if (await inp.count()) { await inp.fill('X'); await inp.press('Enter'); }
+    else await rev.locator('.quiz-cube [data-idx]').first().click();
+    await mix.waitForTimeout(1700);
+  }
+  assert.equal(kinds.size, 2, 'il quiz misto chiede sia spigoli sia angoli');
+  await mix.close();
 
   // Sequenza da ricordare: quattro passi spiegati, pausa con il conto alla rovescia, domanda che cambia.
   const seq = await browser.newPage();
