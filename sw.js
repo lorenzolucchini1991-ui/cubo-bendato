@@ -5,7 +5,7 @@ const FILES = [
   'src/main.js', 'src/core/cube.js', 'src/core/speffz.js', 'src/core/scramble.js', 'src/core/op.js', 'src/core/progress.js', 'src/core/repetition.js', 'src/core/memory.js', 'src/core/letterFill.js', 'src/core/guided.js', 'src/core/trialStore.js', 'src/core/walkthrough.js',
   'src/content/lessons.js', 'src/content/words.js', 'src/content/cheatsheet.js',
   'src/ui/dom.js', 'src/ui/cubeview.js', 'src/ui/player.js', 'src/ui/moveinfo.js',
-  'src/ui/pages/home.js', 'src/ui/pages/lesson.js', 'src/ui/pages/gym.js', 'src/ui/pages/dictionary.js', 'src/ui/pages/diary.js', 'src/ui/pages/settings.js', 'src/ui/pages/cheatsheet.js',
+  'src/ui/pages/home.js', 'src/ui/pages/lesson.js', 'src/ui/pages/gym.js', 'src/ui/pages/dictionary.js', 'src/ui/pages/diary.js', 'src/ui/pages/settings.js', 'src/ui/pages/cheatsheet.js', 'src/ui/pages/guided.js', 'src/ui/guided/prepare.js', 'src/ui/guided/letters.js', 'src/ui/guided/words.js', 'src/ui/guided/solve.js',
   'src/ui/exercises/index.js', 'src/ui/exercises/letterQuiz.js', 'src/ui/exercises/letterFill.js', 'src/ui/exercises/setupDrill.js', 'src/ui/exercises/tracing.js', 'src/ui/exercises/parityDrill.js', 'src/ui/exercises/pairWords.js', 'src/ui/exercises/sequenceRecall.js', 'src/ui/exercises/helpers.js',
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });

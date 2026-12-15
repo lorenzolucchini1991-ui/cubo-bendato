@@ -80,3 +80,13 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .fill-cell.bad input { background: #fde2df; }
 .cheat-alg { border-top: 1px solid #e3e0d6; padding-top: .6rem; margin-top: .6rem; }
 .cheat-alg h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.phase-bar { display: flex; gap: .3rem; list-style: none; padding: 0; margin: .8rem 0; counter-reset: ph; }
+.phase-bar li { flex: 1; text-align: center; padding: .4rem .2rem; border-radius: 8px; background: var(--soft); color: var(--muted); font-size: .92rem; counter-increment: ph; }
+.phase-bar li::before { content: counter(ph) ". "; }
+.phase-bar li.done { background: #e5f5ec; color: #145c33; }
+.phase-bar li.current { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.guided-figure { display: flex; justify-content: center; margin: .6rem 0; }
+.guided-figure svg { width: 100%; max-width: 420px; height: auto; }
+.guided-figure .cube-iso { max-width: 220px; }
+.guided-level.suggested { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.guided-nav { margin-top: 1rem; }
