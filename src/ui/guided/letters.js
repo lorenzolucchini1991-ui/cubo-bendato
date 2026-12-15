@@ -100,6 +100,7 @@ export function mount(c, ctx, api) {
       feedback.querySelector('button.primary')?.focus();
     } else {
       feedback.replaceChildren(h('div', { class: 'feedback bad' }, `${v} non è la lettera giusta. Nessun problema: ecco un aiuto.`));
+      input.select();
       showHint();
     }
   };

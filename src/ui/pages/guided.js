@@ -46,13 +46,19 @@ export function render(root, app, levelStr) {
     save() { persist(); },
     redraw() { run(); },
     next() { trial.step++; persist(); run(); },
-    back() {
+    async back() {
       if (trial.step > 0) { trial.step--; persist(); return run(); }
       const i = PHASES.indexOf(trial.phase);
-      if (i > 0) { trial.phase = PHASES[i - 1]; trial.step = -1; persist(); run(); }
+      if (i === 0) return;
+      trial.phase = PHASES[i - 1];
+      trial.step = (await MODULES[trial.phase]()).lastStep(trial);
+      persist();
+      run();
     },
     goPhase(phase) { trial.phase = phase; trial.step = 0; persist(); run(); },
     restart(same) {
+      const lose = trial.letters.edges.length + trial.letters.corners.length > 0;
+      if (lose && !window.confirm('Vuoi ricominciare la prova da capo? Le lettere e le scene di questa prova si perdono.')) return;
       trial = same ? { ...newTrial(trial.level), scramble: trial.scramble } : newTrial(trial.level);
       persist(); run();
     },
@@ -62,7 +68,6 @@ export function render(root, app, levelStr) {
   async function run() {
     const phase = trial.phase;
     const mod = await MODULES[phase]();
-    if (trial.step === -1) trial.step = mod.lastStep(trial);
     const bar = h('ol', { class: 'phase-bar' }, ...Object.entries(PHASE_LABELS).map(([p, label]) =>
       h('li', { class: p === phase ? 'current' : PHASES.indexOf(p) < PHASES.indexOf(phase) ? 'done' : '' }, label)));
     const body = h('section', { class: 'card guided-step' });

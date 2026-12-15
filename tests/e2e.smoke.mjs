@@ -82,13 +82,23 @@ try {
   assert.match(await page.locator('.guided-step h2').textContent(), /gruppo 2 di/);
   while (await page.getByRole('button', { name: 'Fatto ▶' }).count()) { await page.getByRole('button', { name: 'Fatto ▶' }).click(); await page.waitForTimeout(80); }
   await page.getByRole('button', { name: 'È uguale, andiamo avanti ▶' }).click();
+  // Indietro all'inizio di una fase, poi ricarica: la prova non si perde.
+  await page.getByRole('button', { name: '◀ Indietro' }).click();
+  await page.getByText('Controlla il tuo cubo').waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Riprendi la prova' }).click();
+  await page.getByText('Controlla il tuo cubo').waitFor();
+  await page.getByRole('button', { name: 'È uguale, andiamo avanti ▶' }).click();
   await page.getByRole('button', { name: 'Cominciamo ▶' }).click();
   let first = true;
   for (let g = 0; g < 40; g++) {
     await page.waitForTimeout(80);
     if (await page.getByText('Hai trovato tutte').count()) break;
     const inp = page.getByLabel('Lettera trovata');
-    if (first) { await inp.fill('B'); await inp.press('Enter'); assert.equal(await page.locator('.hint').count(), 1); first = false; }
+    if (first) {
+      await inp.fill('B'); await inp.press('Enter'); assert.equal(await page.locator('.hint').count(), 1); first = false;
+      assert.ok(await inp.evaluate((el) => el.selectionStart === 0 && el.selectionEnd === 1), 'dopo un errore la lettera è selezionata, così si riscrive subito');
+    }
     while (!(await page.locator('.hint-answer').count())) await page.getByRole('button', { name: 'Aiuto' }).click();
     await inp.fill(await page.locator('.hint-answer').textContent());
     await inp.press('Enter');
@@ -98,6 +108,14 @@ try {
   await page.getByRole('button', { name: 'Avanti ▶' }).click();
   await page.getByRole('button', { name: 'Avanti ▶' }).click();
   for (let g = 0; g < 20 && !(await page.getByRole('button', { name: /Iniziamo/ }).count()); g++) { await page.locator('.guided-nav button.primary').last().click(); await page.waitForTimeout(80); }
+  await page.getByRole('button', { name: /Iniziamo/ }).click();
+  // "Rifai" chiede conferma: annullando, la prova resta dov'era.
+  await page.getByRole('button', { name: 'Fatto ▶' }).click();
+  page.once('dialog', (d) => d.dismiss());
+  await page.getByRole('button', { name: 'Rifai con la stessa mescolata' }).click();
+  await page.waitForTimeout(150);
+  assert.match(await page.locator('.guided-step h2').textContent(), /Passo 1 di/);
+  await page.getByRole('button', { name: '◀ Indietro' }).click();
   await page.getByRole('button', { name: /Iniziamo/ }).click();
   for (let g = 0; g < 30; g++) {
     await page.getByRole('button', { name: 'Fatto ▶' }).click();
