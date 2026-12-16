@@ -17,6 +17,11 @@ try {
 
   await page.goto(URL_);
   await page.waitForSelector('.lesson-list');
+  // Il prossimo passo: all'inizio è la lezione 1, con un'alternativa senza cubo.
+  const next = page.getByRole('region', { name: 'Il tuo prossimo passo' });
+  assert.match(await next.textContent(), /metodo a strati/);
+  assert.equal(await next.getByRole('link', { name: 'Vai alla lezione 1' }).getAttribute('href'), '#/lezione/1');
+  assert.match(await next.textContent(), /Senza cubo/);
   assert.equal(await page.locator('.lesson-list li').count(), 8);
   assert.equal(await page.locator('.lesson-list .locked').count(), 7);
 
@@ -25,6 +30,8 @@ try {
   await page.click('a.brand');
   await page.waitForSelector('.lesson-list');
   assert.equal(await page.locator('.lesson-list .locked').count(), 6);
+  // Lezione 1 saltata: il prossimo passo diventa la T-perm della lezione 2.
+  assert.match(await page.getByRole('region', { name: 'Il tuo prossimo passo' }).textContent(), /T-perm/);
 
   await page.click('a[href="#/lezione/2"]');
   const player = page.locator('.player').first();

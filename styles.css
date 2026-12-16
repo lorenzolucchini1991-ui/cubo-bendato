@@ -112,3 +112,10 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .seq-list li { margin: .25rem 0; }
 .seq-list li.ok { color: #145c33; }
 .seq-list li.bad { color: #7d2318; font-weight: 600; }
+
+.next-step { border: 2px solid var(--accent); }
+.next-step h2 { margin: .2rem 0 .4rem; }
+.next-step .eyebrow { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.next-step .meta { color: #555; font-size: .9rem; margin: .3rem 0; }
+.next-step .alt { margin: .8rem 0 0; font-size: .9rem; }
+a.btn { text-decoration: none; display: inline-block; }
