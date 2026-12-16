@@ -54,45 +54,76 @@
   .chunk small { color: #1d3f9c; font-weight: bold; margin-right: .8mm; }
   .setups td, .setups th { padding: .55mm 2mm; }
   .setups td:nth-child(3), .setups td:nth-child(6) { font-family: "DejaVu Sans Mono", Menlo, monospace; color: #555; }
+  .ex4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0; }
+  .ex4 figure svg { width: 100%; height: auto; }
+  .ex4 figcaption { font-size: 8.5pt; line-height: 1.25; }
+  .exbox { border: 1px solid #ccd; border-radius: 3mm; padding: 2mm 4mm; margin: 2.5mm 0; break-inside: avoid; }
+  .exbox h3 { margin: 0 0 1mm; }
+  .trace td, .trace th { font-size: 9.5pt; padding: .9mm 2mm; vertical-align: top; }
+  .trace td:first-child { width: 7mm; text-align: center; }
+  .trace .brk { background: #fff3d6; }
+  .big-letters { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 14pt; letter-spacing: 1mm; }
+  .warn { background: #fdecec; border-color: #f2b8b8; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .solution { border-top: 1px dashed #bbb; padding-top: 2mm; margin-top: 2mm; }
+  .dict2 { columns: 3; column-gap: 5mm; font-size: 8.6pt; }
+  .dict2 section { break-inside: avoid; margin-bottom: 2mm; }
+  .dict2 h4 { margin: 0 0 .6mm; font-size: 10pt; color: #1d3f9c; }
+  .dict2 div { display: grid; grid-template-columns: 6.5mm 1fr 16mm; gap: 1mm; align-items: end; }
+  .dict2 b { font-family: "DejaVu Sans Mono", Menlo, monospace; }
+  .dict2 i { border-bottom: 1px solid #bbb; height: 3.6mm; }
+  .moves3 { grid-template-columns: 1fr 1fr 1fr; gap: 1.5mm 4mm; }
+  .moves3 .mv svg { width: 17mm; }
+  .moves3 .mv p { font-size: 8.6pt; }
+  .errs .box { padding: 1.6mm 4mm; margin: 1.8mm 0; }
+  .errs .box p { margin: .5mm 0; font-size: 10pt; }
   .lines { border-bottom: 1px solid #bbb; height: 8mm; }
 </style>
 </head>
 <body>
 <main id="doc"></main>
 <script type="module">
-import { solved, applyAlg, invertAlg } from '../src/core/cube.js';
+import { solved, applyAlg, invertAlg, isSolved } from '../src/core/cube.js';
 import { renderNet, renderIso } from '../src/ui/cubeview.js';
-import { letterLabels, LETTERS } from '../src/core/speffz.js';
-import { T_PERM, Y_PERM, PARITY_ALG, EDGE_SETUPS, CORNER_SETUPS } from '../src/core/op.js';
+import { letterLabels, LETTERS, edgeStickerOf, cornerStickerOf } from '../src/core/speffz.js';
+import { T_PERM, Y_PERM, PARITY_ALG, EDGE_SETUPS, CORNER_SETUPS, EDGE_BUFFER, CORNER_BUFFER, referenceMemo, targetLetter, swapAlg } from '../src/core/op.js';
 import { LESSONS } from '../src/content/lessons.js';
 import { SUGGESTED } from '../src/content/words.js';
 import { moveArrows, describeMove } from '../src/ui/moveinfo.js';
 import { walkthroughSteps, WALKTHROUGH_STATE } from '../src/core/walkthrough.js';
+import { COLOR_NAMES } from '../src/core/guided.js';
 
 const doc = document.getElementById('doc');
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== '')); return e; };
 const html = (tag, attrs, text) => { const e = el(tag, attrs); e.innerHTML = text; return e; };
+const li = (t) => el('li', {}, html('span', {}, t));
 const alg = (a) => el('span', { class: 'alg' }, a);
 const page = (...kids) => doc.append(el('section', { class: 'page' }, ...kids));
 const fig = (svg, cap, cls = 'iso') => el('figure', { class: cls }, svg, cap ? el('figcaption', {}, cap) : '');
+const tip = (title, ...items) => el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, title), el('ul', {}, ...items.map(li)));
+const warn = (title, ...items) => el('div', { class: 'box warn' }, el('h3', { style: 'margin-top:0' }, title), el('ul', {}, ...items.map(li)));
 const caseStart = (a) => applyAlg(applyAlg(solved(), 'z2'), invertAlg(a));
+const net = (state, highlight = [], cap = '') => fig(renderNet(state, { highlight, size: 9 }), cap, 'n');
+const S0 = solved();
+const col = (state, idx) => COLOR_NAMES[state[idx]];
+const E = (l) => edgeStickerOf(l), C = (l) => cornerStickerOf(l);
 
-// Copertina
-page(el('div', { class: 'cover' }, el('h1', {}, 'Cubo Bendato'), el('p', {}, 'Il quaderno da stampare: posizioni, mosse, algoritmi, lettere e parole.'),
-  el('div', { class: 'row' }, fig(renderIso(solved(), { size: 40 }), '')),
+// ---------- Copertina
+page(el('div', { class: 'cover' }, el('h1', {}, 'Cubo Bendato'), el('p', {}, 'Il manuale da stampare: dal cubo risolto a occhi aperti al primo cubo bendato.'),
+  el('div', { class: 'row' }, fig(renderIso(S0, { size: 40 }), '')),
   el('p', {}, 'Metodo Old Pochmann · lettere Speffz'),
-  el('p', { style: 'font-size:10pt' }, 'Per gli esercizi che si correggono da soli usa il sito: lorenzolucchini1991-ui.github.io/cubo-bendato')));
+  el('p', { style: 'font-size:10pt' }, 'Versione 2 · Per gli esercizi che si correggono da soli usa il sito: lorenzolucchini1991-ui.github.io/cubo-bendato')));
 
-// Il percorso: passi e tempi
+// ---------- Percorso
 const STEPS = [
   ['Ripassare il metodo a strati', 'lezione 1 · sezioni 1–3', '3–7 giorni', 'Risolvi un cubo mescolato da solo, anche lentamente, senza guardare il quaderno.'],
-  ['Imparare T-perm e Y-perm', 'lezione 2 · sezioni 4–5', '1 settimana', 'Le fai senza leggere; fatte 2 volte sul cubo risolto, lo riportano risolto.'],
+  ['Imparare T-perm e Y-perm', 'lezione 2 · sezioni 4–5', '1 settimana', 'Le fai senza leggere, e dopo una volta sai dire quali pezzi si sono scambiati (sezione 5).'],
   ['Imparare le lettere degli spigoli', 'lezione 3 · sezioni 7 e 9', '3–5 giorni', 'Nel quiz del sito ne indovini almeno 22 su 24, sul cubo 3D.'],
-  ['Risolvere gli spigoli guardando il cubo', 'lezione 4 · sezioni 10–11', '1–2 settimane', 'Finisci 3 Prove guidate di livello 1 senza chiedere aiuti.'],
-  ['Lettere e risoluzione degli angoli', 'lezione 5 · sezioni 8–10', '1–2 settimane', 'Quiz angoli 22 su 24, e 3 Prove guidate di livello 2.'],
-  ['Capire la parità', 'lezione 6 · sezione 6', '2–4 giorni', 'Sai dire quando serve (lettere spigoli dispari) e la fai a memoria.'],
-  ['Lettere → parole → storie', 'lezione 7 · sezioni 11 e 13', '1 settimana', 'Nella palestra ricordi 8 coppie dopo la pausa.'],
-  ['Il primo cubo bendato, a gradini', 'lezione 8 · sezione 12', '1–3 settimane', 'Riesci 3 volte su 5. Ora puoi esibirti!'],
+  ['Risolvere gli spigoli guardando il cubo', 'lezione 4 · sezioni 10–12', '1–2 settimane', 'Finisci 3 Prove guidate di livello 1 senza aiuti; l\'esercizio 1 della sezione 17 ti viene giusto.'],
+  ['Lettere e risoluzione degli angoli', 'lezione 5 · sezioni 8, 9, 13', '1–2 settimane', 'Quiz angoli 22 su 24, e 3 Prove guidate di livello 2.'],
+  ['Capire la parità', 'lezione 6 · sezione 6', '2–4 giorni', 'Sai dire quando serve, contando anche le lettere dei cicli spezzati, e la fai a memoria.'],
+  ['Lettere → parole → storie', 'lezione 7 · sezioni 16 e 19', '1 settimana', 'Nella palestra ricordi 8 coppie dopo la pausa.'],
+  ['Il primo cubo bendato, a gradini', 'lezione 8 · sezioni 14–18', '1–3 settimane', 'Hai seguito tutto l\'esempio della sezione 14 e fai gli esercizi della 17 senza errori. Poi riesci 3 volte su 5: puoi esibirti!'],
 ];
 page(el('h2', {}, 'Il percorso: i passi e il tempo per ognuno'),
   el('p', {}, html('span', {}, 'Otto passi, sempre in quest\'ordine. Il tempo è indicativo, con <b>15–20 minuti al giorno</b>: se te ne serve di più va benissimo. Passa al passo successivo <b>solo</b> quando sei pronto (ultima colonna), poi fai la crocetta.')),
@@ -103,67 +134,71 @@ page(el('h2', {}, 'Il percorso: i passi e il tempo per ognuno'),
       el('td', {}, el('b', {}, `${i + 1}. ${what}`), el('div', { class: 'where' }, where)),
       el('td', { class: 'time' }, time),
       el('td', {}, ready)))),
-  el('p', {}, html('span', {}, 'In tutto, di solito <b>2–3 mesi</b>. Le parole (passo 7) puoi iniziarle già dal passo 3, pochi minuti al giorno.')),
+  el('p', {}, html('span', {}, 'In tutto, di solito <b>2–3 mesi</b>. Le parole (passo 7) puoi iniziarle già dal passo 3, pochi minuti al giorno. <b>Attenzione all\'ordine:</b> la parità si <i>impara</i> dopo gli angoli, ma nella risoluzione si <i>esegue</i> dopo gli spigoli e prima degli angoli.')),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Una giornata tipo (20 minuti)'),
     el('ol', {},
-      el('li', {}, html('span', {}, '<b>5 minuti</b> — ripeti gli algoritmi che sai già (5 volte ciascuno).')),
-      el('li', {}, html('span', {}, '<b>5 minuti</b> — lettere: quiz sul sito, oppure il cubo vuoto di carta (sezione 9).')),
-      el('li', {}, html('span', {}, '<b>10 minuti</b> — il passo su cui sei adesso: leggi la sezione del quaderno, poi prova con il cubo in mano.')))));
+      li('<b>5 minuti</b> — ripeti gli algoritmi che sai già (5 volte ciascuno).'),
+      li('<b>5 minuti</b> — lettere: quiz sul sito, oppure il cubo vuoto di carta (sezione 9).'),
+      li('<b>10 minuti</b> — il passo su cui sei adesso: leggi la sezione del quaderno, poi prova con il cubo in mano.'))));
 
 page(el('h2', {}, 'Le parole da sapere'),
   el('p', {}, 'Nel quaderno tornano sempre queste parole. Se ne trovi una che non ricordi, torna qui.'),
   el('table', { class: 'gloss' },
-    el('tr', {}, el('td', {}, el('b', {}, 'Spigolo')), el('td', {}, 'Pezzo con 2 colori, in mezzo a un lato. Sono 12.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Angolo')), el('td', {}, 'Pezzo con 3 colori, nell\'angolo. Sono 8.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Centro')), el('td', {}, 'Il quadratino in mezzo a ogni faccia. Non si sposta mai: dice di che colore è la faccia.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Adesivo')), el('td', {}, 'Un singolo quadratino colorato. Ogni adesivo di spigolo o angolo ha una lettera.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Algoritmo')), el('td', {}, 'Una sequenza fissa di mosse, da imparare a memoria (come un numero di telefono).')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Buffer')), el('td', {}, 'Il pezzo "di partenza": da lì si prendono i pezzi uno alla volta e si mandano al loro posto.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Preparazione')), el('td', {}, '1–3 mosse che portano un pezzo nel punto giusto prima dell\'algoritmo; dopo si fanno al contrario.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Tracciare')), el('td', {}, 'Guardare il cubo e trovare, una dopo l\'altra, le lettere da risolvere.')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Ciclo')), el('td', {}, 'Il giro di lettere che parte dal buffer e torna al buffer. Se restano pezzi fuori posto, se ne inizia un altro ("spezzare il ciclo").')),
-    el('tr', {}, el('td', {}, el('b', {}, 'Parità')), el('td', {}, 'Il caso in cui le lettere degli spigoli sono dispari: serve un algoritmo in più.'))),
-el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Tre regole d\'oro'),
+    ...[
+      ['Spigolo', 'Pezzo con 2 colori, in mezzo a un lato. Sono 12.'],
+      ['Angolo', 'Pezzo con 3 colori, nell\'angolo. Sono 8.'],
+      ['Centro', 'Il quadratino in mezzo a ogni faccia. Non si sposta mai: dice di che colore è la faccia.'],
+      ['Adesivo', 'Un singolo quadratino colorato. Ogni adesivo di spigolo o angolo ha una lettera.'],
+      ['Posizione', 'Il posto in cui si trova un pezzo (per esempio "sopra a destra").'],
+      ['Orientamento', 'Come è girato il pezzo nel suo posto. Un pezzo può essere nel posto giusto ma girato male: si dice "girato" (spigolo) o "ruotato" (angolo).'],
+      ['Algoritmo', 'Una sequenza fissa di mosse, da imparare a memoria (come un numero di telefono).'],
+      ['Buffer', 'Il pezzo "di partenza": da lì si prendono i pezzi uno alla volta e si mandano al loro posto.'],
+      ['Preparazione', '1–3 mosse che portano un posto nel punto giusto prima dell\'algoritmo; dopo si fanno al contrario.'],
+      ['Tracciare', 'Guardare il cubo e trovare, una dopo l\'altra, le lettere da risolvere.'],
+      ['Ciclo', 'Il giro di lettere che parte dal buffer e torna al buffer.'],
+      ['Spezzare il ciclo', 'Quando il buffer torna a casa ma restano pezzi fuori posto: si sceglie un pezzo non risolto e si ricomincia da lì.'],
+      ['Parità', 'Il caso in cui le lettere degli spigoli (tutte, anche quelle dei cicli spezzati) sono dispari: serve un algoritmo in più.'],
+    ].map(([a, b]) => el('tr', {}, el('td', {}, el('b', {}, a)), el('td', {}, b)))),
+  el('p', {}, html('span', {}, 'Nei disegni, il <b>bordo nero</b> indica sempre l\'adesivo da guardare.')),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Tre regole d\'oro'),
     el('ol', {},
-      el('li', {}, html('span', {}, '<b>Pochi minuti, tutti i giorni.</b> 20 minuti al giorno valgono più di due ore la domenica.')),
-      el('li', {}, html('span', {}, '<b>Piano e preciso.</b> La velocità arriva da sola; un errore a occhi chiusi invece rovina tutto.')),
-      el('li', {}, html('span', {}, '<b>Carta per studiare, sito per controllare.</b> Qui leggi e ripassi; sul sito fai gli esercizi che ti correggono.')))));
+      li('<b>Pochi minuti, tutti i giorni.</b> 20 minuti al giorno valgono più di due ore la domenica.'),
+      li('<b>Piano e preciso.</b> La velocità arriva da sola; un errore a occhi chiusi invece rovina tutto.'),
+      li('<b>Capisci il perché.</b> Ogni sezione spiega non solo cosa fare, ma perché funziona: se lo capisci, non lo dimentichi.'))));
 
-// Posizioni
+// ---------- 1 Posizioni
 page(el('h2', {}, '1. Come tenere il cubo'),
   el('div', { class: 'row' },
-    fig(renderIso(applyAlg(solved(), 'z2'), { size: 30 }), 'Metodo a strati (lezione 1): giallo sopra, bianco sotto'),
-    fig(renderIso(solved(), { size: 30 }), 'Metodo bendato (dalla lezione 2): bianco sopra, verde davanti')),
+    fig(renderIso(applyAlg(S0, 'z2'), { size: 30 }), 'Metodo a strati (lezione 1): giallo sopra, bianco sotto'),
+    fig(renderIso(S0, { size: 30 }), 'Metodo bendato (dalla lezione 2): bianco sopra, verde davanti')),
   el('ul', {},
-    el('li', {}, 'Metodo a strati: prima costruisci la faccia bianca, poi capovolgi il cubo. Il bianco, già fatto, resta sotto; lavori sull\'ultimo strato, quello giallo, che vedi bene sopra.'),
-    el('li', {}, 'Metodo bendato: bianco sopra, verde davanti. Quindi rosso a destra, arancione a sinistra, blu dietro, giallo sotto.'),
-    el('li', {}, html('span', {}, '<b>Nel bendato non girare mai il cubo:</b> le lettere sono legate a questa posizione. Se lo giri, cambiano tutte.'))),
+    li('Metodo a strati: prima costruisci la faccia bianca, poi capovolgi il cubo. Il bianco, già fatto, resta sotto; lavori sull\'ultimo strato, quello giallo, che vedi bene sopra.'),
+    li('Metodo bendato: bianco sopra, verde davanti. Quindi rosso a destra, arancione a sinistra, blu dietro, giallo sotto.'),
+    li('<b>Nel bendato non girare mai il cubo:</b> le lettere sono legate a questa posizione. Se lo giri, cambiano tutte.')),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come metterlo in posizione, in 3 passi'),
-    el('ol', {},
-      el('li', {}, 'Cerca il centro bianco e mettilo sopra.'),
-      el('li', {}, 'Gira il cubo su se stesso (senza capovolgerlo) finché il centro verde è davanti a te.'),
-      el('li', {}, 'Controlla: il centro rosso è a destra. Da qui non lo giri più.'))));
+    el('ol', {}, li('Cerca il centro bianco e mettilo sopra.'), li('Gira il cubo su se stesso (senza capovolgerlo) finché il centro verde è davanti a te.'), li('Controlla: il centro rosso è a destra. Da qui non lo giri più.'))));
 
-// Le mosse
-const MOVES = ['R', "R'", 'U', "U'", 'L', "L'", 'F', "F'", 'D', 'B'];
+// ---------- 2 Mosse
+const MOVES = ['R', "R'", 'U', "U'", 'L', "L'", 'F', "F'", 'D', 'B', 'l', 'd'];
 page(el('h2', {}, '2. Le mosse'),
   el('table', {},
     el('tr', {}, el('th', {}, 'Lettera'), el('th', {}, 'Faccia'), el('th', {}, 'Lettera'), el('th', {}, 'Faccia')),
     el('tr', {}, el('td', {}, 'R (Right)'), el('td', {}, 'destra'), el('td', {}, 'L (Left)'), el('td', {}, 'sinistra')),
     el('tr', {}, el('td', {}, 'U (Up)'), el('td', {}, 'sopra'), el('td', {}, 'D (Down)'), el('td', {}, 'sotto')),
     el('tr', {}, el('td', {}, 'F (Front)'), el('td', {}, 'davanti'), el('td', {}, 'B (Back)'), el('td', {}, 'dietro'))),
-  el('ul', {},
-    el('li', {}, html('span', {}, '<b>Lettera sola</b> (R): un quarto di giro in senso orario, <i>come se guardassi quella faccia di fronte</i>.')),
-    el('li', {}, html('span', {}, '<b>Con l\'apostrofo</b> (R\'): un quarto di giro nel verso opposto.')),
-    el('li', {}, html('span', {}, '<b>Con il 2</b> (R2): mezzo giro; il verso non conta.')),
-    el('li', {}, html('span', {}, '<b>Minuscola</b> (l, d): due strati insieme, la faccia più lo strato di mezzo, nello stesso verso della maiuscola.'))),
+  el('h3', {}, 'I quattro tipi di mossa'),
+  el('table', {},
+    el('tr', {}, el('th', {}, 'Tipo'), el('th', {}, 'Esempio'), el('th', {}, 'Cosa fai')),
+    el('tr', {}, el('td', {}, 'Normale'), el('td', {}, alg('R')), el('td', {}, html('span', {}, 'Un quarto di giro in senso orario, <i>come se guardassi quella faccia di fronte</i>.'))),
+    el('tr', {}, el('td', {}, 'Inversa'), el('td', {}, alg("R'")), el('td', {}, 'Un quarto di giro nel verso opposto. Si legge "R primo".')),
+    el('tr', {}, el('td', {}, 'Doppia'), el('td', {}, alg('R2')), el('td', {}, 'Mezzo giro. Il verso non conta: arrivi nello stesso punto.')),
+    el('tr', {}, el('td', {}, 'Larga (minuscola)'), el('td', {}, alg('l'), ' ', alg('d')), el('td', {}, 'Due strati insieme: la faccia più lo strato di mezzo, nello stesso verso della maiuscola. Servono solo in alcune preparazioni.'))),
   el('p', {}, 'Ogni disegno mostra il cubo risolto (bianco sopra, verde davanti) e la freccia indica dove si muove la parte davanti:'),
-  el('div', { class: 'moves' }, ...MOVES.map((m) => el('div', { class: 'mv' },
-    fig(renderIso(solved(), { size: 15, arrows: moveArrows(m) }), ''),
-    el('div', {}, el('b', { class: 'mvname' }, m), el('p', {}, describeMove(m).replace(', un quarto di giro.', '.')))))),
-  el('p', { style: 'font-size:9.5pt;color:#555' }, 'Trucco per R e L: R\' e L muovono la parte davanti nello stesso verso (giù), perché le due facce si guardano da lati opposti.'));
+  el('div', { class: 'moves moves3' }, ...MOVES.map((m) => el('div', { class: 'mv' },
+    fig(renderIso(S0, { size: 15, arrows: moveArrows(m) }), ''),
+    el('div', {}, el('b', { class: 'mvname' }, m), el('p', {}, describeMove(m).replace(', un quarto di giro.', '.')))))));
 
-// Metodo a strati
+// ---------- 3 Strati
 const l1 = LESSONS[0].sections;
 page(el('h2', {}, '3. Il metodo a strati (ripasso)'),
   el('p', {}, l1[0].text),
@@ -171,47 +206,59 @@ page(el('h2', {}, '3. Il metodo a strati (ripasso)'),
     el('div', {}, el('h3', { style: 'margin-top:0' }, s.title), el('p', {}, s.text), s.alg ? alg(s.alg) : ''),
     s.alg ? el('div', { class: 'row' }, fig(renderIso(caseStart(s.alg), { size: 13 }), 'prima', 'iso-s'), fig(renderIso(applyAlg(caseStart(s.alg), s.alg), { size: 13 }), 'dopo', 'iso-s')) : el('span'))));
 
-// Come imparare un algoritmo
+// ---------- 4 Imparare un algoritmo
 const days = ['Giorno 1', 'Giorno 2', 'Giorno 3', 'Giorno 4', 'Giorno 5', 'Giorno 6', 'Giorno 7'];
 const trainRow = (name) => el('tr', {}, el('td', {}, el('b', {}, name)), ...days.map(() => el('td', { class: 'ck' }, '☐ ☐ ☐ ☐ ☐')));
 page(el('h2', {}, '4. Come imparare un algoritmo a memoria'),
   el('p', {}, 'Un algoritmo si impara con le mani più che con la testa: dopo qualche giorno le dita "sanno" la sequenza da sole. Ecco il metodo, un passo alla volta.'),
   el('ol', { class: 'big' },
-    el('li', {}, html('span', {}, '<b>Uno alla volta.</b> Prima la T-perm. La Y-perm solo quando la T-perm ti viene senza guardare. La parità molto più avanti.')),
-    el('li', {}, html('span', {}, '<b>A pezzetti.</b> Ogni algoritmo è diviso in 2–4 pezzetti (sezioni 5 e 6). Impara il primo pezzetto finché lo fai senza leggere, poi aggiungi il secondo, e così via.')),
-    el('li', {}, html('span', {}, '<b>Riconosci i "mattoncini".</b> <span class="alg">R U R\' U\'</span> compare in moltissimi algoritmi: le mani lo imparano subito. Nella T-perm è proprio l\'inizio.')),
-    el('li', {}, html('span', {}, '<b>Piano e a voce alta.</b> Di\' ogni mossa mentre la fai: "R, U, R primo, U primo…". Vista, voce e mani insieme si ricordano meglio.')),
-    el('li', {}, html('span', {}, '<b>Controlla da solo.</b> Sul cubo risolto fai l\'algoritmo <b>due volte</b>: se torna risolto, l\'hai fatto giusto. Se no, ricomincia piano.')),
-    el('li', {}, html('span', {}, '<b>5 volte al giorno, per una settimana.</b> Meglio 5 ripetizioni oggi e 5 domani che 50 in una sera.')),
-    el('li', {}, html('span', {}, '<b>Poi a occhi chiusi.</b> Quando lo fai senza leggere, prova a occhi chiusi: è già un allenamento per il bendato.')),
-    el('li', {}, html('span', {}, '<b>Se hai un dubbio,</b> guardalo sul cubo virtuale del sito (Promemoria o lezione 2), a velocità lenta, una mossa alla volta.'))),
+    li('<b>Uno alla volta.</b> Prima la T-perm. La Y-perm solo quando la T-perm ti viene senza guardare. La parità molto più avanti.'),
+    li('<b>A pezzetti.</b> Ogni algoritmo è diviso in 2–4 pezzetti numerati (sezioni 5 e 6). Impara il primo finché lo fai senza leggere, poi aggiungi il secondo, e così via.'),
+    li('<b>Riconosci i "mattoncini".</b> <span class="alg">R U R\' U\'</span> compare in moltissimi algoritmi: le mani lo imparano subito. Nella T-perm è proprio l\'inizio.'),
+    li('<b>Piano e a voce alta.</b> Di\' ogni mossa mentre la fai: "R, U, R primo, U primo…". Vista, voce e mani insieme si ricordano meglio.'),
+    li('<b>Controlla l\'effetto dopo una volta.</b> Sul cubo risolto fai l\'algoritmo una volta e guarda se si sono scambiati proprio i pezzi indicati nella sezione 5. Poi rifallo: il cubo torna risolto. Servono tutti e due i controlli.'),
+    li('<b>5 volte al giorno, per una settimana.</b> Meglio 5 ripetizioni oggi e 5 domani che 50 in una sera.'),
+    li('<b>Poi a occhi chiusi.</b> Quando lo fai senza leggere, prova a occhi chiusi: è già un allenamento per il bendato.'),
+    li('<b>Se hai un dubbio,</b> guardalo sul cubo virtuale del sito (Promemoria o lezione 2), a velocità lenta, una mossa alla volta.')),
   el('h3', {}, 'Il mio allenamento (una crocetta per ogni ripetizione)'),
-  el('table', { class: 'train' }, el('tr', {}, el('th', {}, ''), ...days.map((d) => el('th', {}, d))),
-    trainRow('T-perm'), trainRow('Y-perm'), trainRow('Parità')),
+  el('table', { class: 'train' }, el('tr', {}, el('th', {}, ''), ...days.map((d) => el('th', {}, d))), trainRow('T-perm'), trainRow('Y-perm'), trainRow('Parità')),
   el('p', { style: 'font-size:9.5pt;color:#555' }, 'Lo stesso metodo vale per gli algoritmi del metodo a strati (sezione 3).'));
 
-// Algoritmi del bendato
-const algBox = (title, a, chunks, text, use) => el('div', { class: 'box' },
+// ---------- 5-6 Algoritmi
+const changedIdx = (a) => { const s = applyAlg(S0, a); return [...s].map((c, i) => (c !== S0[i] ? i : -1)).filter((i) => i >= 0); };
+const algBox = (title, a, chunks, text, checks) => el('div', { class: 'box' },
   el('h3', { style: 'margin-top:0' }, title), el('p', {}, text), el('p', {}, alg(a)),
   el('p', { class: 'chunks' }, 'A pezzetti: ', ...chunks.map((c, i) => el('span', { class: 'chunk' }, el('small', {}, `${i + 1}`), alg(c)))),
-  el('div', { class: 'row' }, fig(renderIso(solved(), { size: 16 }), 'prima', 'iso-s'), fig(renderIso(applyAlg(solved(), a), { size: 16 }), 'dopo una volta', 'iso-s')),
-  el('p', { style: 'font-size:9.5pt;color:#555' }, `Prova: eseguita due volte sul cubo risolto, il cubo torna risolto. ${use}`));
+  el('div', { class: 'row' }, fig(renderIso(S0, { size: 16 }), 'prima', 'iso-s'), fig(renderIso(applyAlg(S0, a), { size: 16, highlight: changedIdx(a) }), 'dopo una volta (bordo nero: cosa è cambiato)', 'iso-s')),
+  el('p', {}, el('b', {}, 'Controllo dopo una volta: ')), el('ul', {}, ...checks.map(li)),
+  el('p', { style: 'font-size:9.5pt;color:#555' }, 'Controllo dopo due volte: il cubo torna risolto. Da solo non basta: anche una sequenza sbagliata, a volte, torna risolta dopo due volte.'));
 page(el('h2', {}, '5. T-perm e Y-perm'),
   el('p', {}, 'Sono gli unici due algoritmi che servono per tutto il metodo, più la parità. Tieni il cubo con il bianco sopra e il verde davanti.'),
-  algBox('T-perm: per gli spigoli', T_PERM, ["R U R' U'", "R' F R2 U' R'", "U' R U R' F'"], 'Scambia lo spigolo sopra a destra (il buffer) con quello sopra a sinistra (D). Si muovono anche due angoli: non preoccuparti, è previsto.', 'Guarda nel disegno "dopo": il blu e l\'arancione si sono scambiati.'),
-  algBox('Y-perm: per gli angoli', Y_PERM, ["F R U' R' U' R U R' F'", "R U R' U' R' F R F'"], 'Scambia l\'angolo sopra dietro a sinistra (il buffer) con quello sopra davanti a destra (C). Si muovono anche due spigoli: è previsto.', 'Il secondo pezzetto inizia con il "mattoncino" R U R\' U\'.'));
-page(el('h2', {}, '6. La parità'),
-  el('p', {}, 'Ogni T-perm scambia anche due angoli. Se le lettere degli spigoli sono in numero pari, questi scambi si annullano da soli. Se sono dispari, resta uno scambio di troppo: lo sistema l\'algoritmo della parità.'),
-  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Quando si fa'),
-    el('ul', {},
-      el('li', {}, 'Conta le lettere degli spigoli. Pari (per esempio 10)? Niente parità. Dispari (per esempio 11)? Parità.'),
-      el('li', {}, 'Si fa dopo aver finito gli spigoli e prima di iniziare gli angoli.'))),
-  algBox('Algoritmo della parità', PARITY_ALG, ["R U' R' U'", "R U R D", "R' U' R D'", "R' U2 R' U'"], 'Scambia due spigoli e due angoli della faccia sopra, così che gli angoli possano poi essere risolti normalmente.', 'Imparala solo quando T-perm e Y-perm sono sicure.'));
+  algBox('T-perm: per gli spigoli', T_PERM, ["R U R' U'", "R' F R2 U' R'", "U' R U R' F'"], 'Scambia lo spigolo sopra a destra (il buffer, B) con quello sopra a sinistra (D).',
+    ['Lo spigolo sopra a destra e quello sopra a sinistra si sono <b>scambiati</b>.', 'Anche i <b>due angoli sopra a destra</b> (davanti e dietro) si sono scambiati: è previsto.', 'Tutto il resto, comprese le facce sotto e il secondo strato, è <b>immobile</b>.']),
+  algBox('Y-perm: per gli angoli', Y_PERM, ["F R U' R' U' R U R' F'", "R U R' U' R' F R F'"], 'Scambia l\'angolo sopra dietro a sinistra (il buffer, A) con quello sopra davanti a destra (C).',
+    ['I due angoli <b>in diagonale</b> (dietro a sinistra e davanti a destra) si sono scambiati.', 'Anche <b>due spigoli sopra</b> (a sinistra e dietro) si sono scambiati: è previsto.', 'Gli altri due angoli sopra e tutto il resto sono <b>immobili</b>.']));
 
-// Mappe
+page(el('h2', {}, '6. La parità'),
+  el('p', {}, 'Ogni T-perm scambia anche due angoli. Fatta un numero pari di volte, questi scambi si annullano da soli. Fatta un numero dispari di volte, resta uno scambio di troppo: lo sistema l\'algoritmo della parità.'),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come si conta'),
+    el('ul', {},
+      li('Si contano <b>tutte</b> le lettere degli spigoli che hai scritto, cioè tutte le T-perm che farai. Quindi si conta <b>solo alla fine</b>, quando la tracciatura degli spigoli è completa.'),
+      li('Contano anche le lettere dei <b>cicli spezzati</b> (sezione 12): sono T-perm come le altre.'))),
+  el('table', {},
+    el('tr', {}, el('th', {}, 'Lettere degli spigoli'), el('th', {}, 'Quante'), el('th', {}, 'Parità?')),
+    el('tr', {}, el('td', {}, el('span', { class: 'big-letters' }, 'L X R D')), el('td', {}, '4, pari'), el('td', {}, 'No')),
+    el('tr', {}, el('td', {}, el('span', { class: 'big-letters' }, 'L X R D G')), el('td', {}, '5, dispari'), el('td', {}, el('b', {}, 'Sì'))),
+    el('tr', {}, el('td', {}, el('span', { class: 'big-letters' }, 'L X R ', el('u', {}, 'F'), ' D H')), el('td', {}, '6, pari (F è un ciclo spezzato: conta)'), el('td', {}, 'No'))),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Quando si fa'),
+    el('p', {}, html('span', {}, 'Nella risoluzione l\'ordine è sempre: <b>spigoli → parità (se serve) → angoli</b>. Gli angoli si tracciano sul cubo mescolato come lo vedi, prima di bendarti: la parità li sistema in modo che le lettere che hai tracciato restino giuste.'))),
+  algBox('Algoritmo della parità', PARITY_ALG, ["R U' R' U'", "R U R D", "R' U' R D'", "R' U2 R' U'"], 'Scambia due angoli della faccia sopra (davanti a destra e dietro a destra) e due spigoli (a sinistra e dietro).',
+    ['Si sono scambiati <b>due angoli sopra a destra</b>: proprio quelli che una T-perm in più aveva lasciato scambiati.', 'Si sono scambiati anche <b>due spigoli</b> sopra (a sinistra e dietro).', 'Imparala solo quando T-perm e Y-perm sono sicure.']));
+
+// ---------- 7-8 Mappe
 const mapPage = (title, intro, kind, tips) => page(el('h2', {}, title), el('p', {}, intro),
-  fig(renderNet(solved(), { labels: letterLabels(kind), size: 40 }), '', 'net'),
-  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come leggerla'), el('ul', {}, ...tips.map((t) => el('li', {}, html('span', {}, t))))));
+  fig(renderNet(S0, { labels: letterLabels(kind), size: 40 }), '', 'net'),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come leggerla'), el('ul', {}, ...tips.map(li))));
 mapPage('7. Le lettere degli spigoli', 'Ogni faccia ha 4 spigoli, quindi 4 lettere. In tutto 24 lettere, dalla A alla X.', 'edges', [
   'Ordine delle facce: <b>bianca A–D, arancione E–H, verde I–L, rossa M–P, blu Q–T, gialla U–X</b>.',
   'Su ogni faccia: <b>sopra, destra, sotto, sinistra</b> (come le lancette dell\'orologio, partendo da mezzogiorno).',
@@ -223,16 +270,15 @@ mapPage('8. Le lettere degli angoli', 'Ogni faccia ha 4 angoli, quindi 4 lettere
   'Ogni angolo ha tre lettere, una per colore. Esempio: l\'angolo bianco-verde-rosso è <b>C</b> sul bianco, <b>J</b> sul verde e <b>M</b> sul rosso.',
   'Gli angoli si imparano più in fretta: l\'ordine è lo stesso, cambia solo il punto di partenza.']);
 
-// Esercizi su carta
+// ---------- 9 Cubo vuoto
 page(el('h2', {}, '9. Esercizio su carta: il cubo vuoto'),
-  el('p', {}, 'Scrivi a matita la lettera di ogni spigolo (sopra) e di ogni angolo (sotto). Poi controlla con le mappe delle sezioni 7 e 8. Inizia da una faccia sola; quando sei sicuro, fai tutto il cubo. Puoi cancellare e rifarlo, o stampare di nuovo questa pagina.'),
-  el('h3', {}, 'Spigoli'), fig(renderNet(solved(), { size: 34 }), '', 'net-s'),
-  el('h3', {}, 'Angoli'), fig(renderNet(solved(), { size: 34 }), '', 'net-s'));
+  el('p', {}, 'Scrivi a matita la lettera di ogni spigolo (sopra) e di ogni angolo (sotto). Poi controlla con le mappe delle sezioni 7 e 8: sono la soluzione. Inizia da una faccia sola; quando sei sicuro, fai tutto il cubo. Puoi cancellare e rifarlo, o stampare di nuovo questa pagina.'),
+  el('h3', {}, 'Spigoli'), fig(renderNet(S0, { size: 34 }), '', 'net-s'),
+  el('h3', {}, 'Angoli'), fig(renderNet(S0, { size: 34 }), '', 'net-s'));
 
-// Buffer, scambio, preparazioni
+// ---------- 10 Preparazioni: principio e tabella
 const setupRows = (setups, letters) => {
-  const rows = [];
-  const half = Math.ceil(letters.length / 2);
+  const rows = []; const half = Math.ceil(letters.length / 2);
   for (let i = 0; i < half; i++) {
     const a = letters[i], b = letters[i + half];
     const cell = (l) => (l ? [el('td', {}, el('b', {}, l)), el('td', {}, setups[l] || '— (nessuna)'), el('td', {}, setups[l] ? invertAlg(setups[l]) : '—')] : [el('td'), el('td'), el('td')]);
@@ -241,63 +287,182 @@ const setupRows = (setups, letters) => {
   return rows;
 };
 const head = () => el('tr', {}, el('th', {}, 'Lettera'), el('th', {}, 'Preparazione'), el('th', {}, 'Al contrario'), el('th', {}, 'Lettera'), el('th', {}, 'Preparazione'), el('th', {}, 'Al contrario'));
-page(el('h2', {}, '10. Buffer, scambio e preparazioni'),
-  el('ul', {},
-    el('li', {}, html('span', {}, '<b>Spigoli:</b> il buffer è lo spigolo sopra a destra (B). La T-perm lo scambia con D (sopra a sinistra).')),
-    el('li', {}, html('span', {}, '<b>Angoli:</b> il buffer è l\'angolo sopra dietro a sinistra (A). La Y-perm lo scambia con C (sopra davanti a destra).')),
-    el('li', {}, html('span', {}, 'Per ogni lettera, sempre tre passi: <b>preparazione → algoritmo → preparazione al contrario</b>.')),
-    el('li', {}, html('span', {}, 'Esempio, lettera L: <span class="alg">L\'</span> poi T-perm poi <span class="alg">L</span>. La preparazione porta il posto L dove c\'è D; alla fine lo rimetti com\'era.')),
-    el('li', {}, 'Le preparazioni non vanno imparate a memoria: col tempo si ragionano. La tabella serve per controllare.'),
-    el('li', {}, 'Nella tabella mancano B e M (spigoli) e A, E, R (angoli): sono il buffer, non si scrivono mai.')),
-  el('h3', {}, 'Spigoli (T-perm)'),
-  el('table', { class: 'setups' }, head(), ...setupRows(EDGE_SETUPS, LETTERS.filter((l) => l in EDGE_SETUPS))),
-  el('h3', {}, 'Angoli (Y-perm)'),
-  el('table', { class: 'setups' }, head(), ...setupRows(CORNER_SETUPS, LETTERS.filter((l) => l in CORNER_SETUPS))),
-  );
-
-// Esempio guidato
-const wsteps = walkthroughSteps(WALKTHROUGH_STATE);
-doc.append(el('section', { class: 'page wt' }, el('h2', {}, '11. Un esempio completo, passo per passo'),
-  el('p', {}, 'Un cubo con solo 4 spigoli fuori posto. Segui i disegni: il quadratino evidenziato è quello da guardare. È lo stesso esempio della lezione 4 del sito.'),
-  ...wsteps.map((st, i) => el('div', { class: 'step' },
-    el('div', {}, el('p', {}, st.text)),
-    fig(renderNet(st.state ?? WALKTHROUGH_STATE, { highlight: st.highlight ?? [], size: 9 }), '', 'net-xs'))),
-  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Dalle lettere alla storia'),
-    el('ol', {},
-      el('li', {}, html('span', {}, 'Lettere: <b>L X R D</b>. Le divido a coppie: <b>LX</b> e <b>RD</b>.')),
-      el('li', {}, html('span', {}, `Dal dizionario (sezione 13): LX = <b>${SUGGESTED.LX}</b>, RD = <b>${SUGGESTED.RD}</b>.`)),
-      el('li', {}, html('span', {}, `La storia: <i>"Una ${SUGGESTED.LX} enorme sfreccia con la ${SUGGESTED.RD} a tutto volume."</i> Più è buffa ed esagerata, meglio si ricorda.`)),
-      el('li', {}, 'Bendato, ripercorri la storia: Lexus → LX, radio → RD. E risolvi una lettera alla volta.')))));
-
-// Procedura
-page(el('h2', {}, '12. La procedura bendato, dall\'inizio alla fine'),
+page(el('h2', {}, '10. Le preparazioni: il principio'),
+  el('p', {}, html('span', {}, 'La T-perm sa fare <b>una sola cosa</b>: scambiare il buffer (B) con il posto D. Ma il pezzo del buffer deve andare in un posto qualsiasi, per esempio L. Allora:')),
   el('ol', { class: 'big' },
-    el('li', {}, 'Mescola il cubo. Poi tienilo con il bianco sopra e il verde davanti, e non girarlo più.'),
-    el('li', {}, 'Traccia gli spigoli: guarda il pezzo nel buffer, trova la lettera del suo adesivo di sopra e scrivila. Poi guarda il pezzo che sta in quel posto, e così via.'),
-    el('li', {}, 'Se il pezzo del buffer torna a casa ma restano spigoli fuori posto: scegli uno di quelli e continua da lì (si chiama "spezzare il ciclo").'),
-    el('li', {}, 'Dividi le lettere a coppie, trasforma ogni coppia in una parola e collega le parole in una storia.'),
-    el('li', {}, 'Traccia gli angoli nello stesso modo, con un\'altra storia.'),
-    el('li', {}, 'Ripassa le due storie una volta, poi benda.'),
-    el('li', {}, 'Risolvi gli spigoli, una lettera alla volta. Poi la parità, se le lettere degli spigoli erano dispari. Poi gli angoli.'),
-    el('li', {}, 'Togli la benda!')),
-  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Arrivarci a piccoli gradini (come la lezione 8)'),
-    el('ol', {},
-      el('li', {}, 'Memorizza tutto, poi risolvi a occhi aperti senza rileggere le lettere.'),
-      el('li', {}, 'Bendato solo per gli spigoli; gli angoli a occhi aperti.'),
-      el('li', {}, 'Il cubo intero bendato. Quando riesci 3 volte su 5, sei pronto per esibirti.'))),
-  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Per ricordare meglio'),
-    el('ul', {},
-      el('li', {}, 'Scene esagerate, buffe, in movimento: si ricordano molto meglio di quelle normali.'),
-      el('li', {}, 'Le parole che scegli tu valgono più di quelle suggerite: cambiale nel dizionario del sito, o scrivile a penna nella sezione 13.'))),
-  el('h3', {}, 'Le mie note'), ...Array.from({ length: 6 }, () => el('div', { class: 'lines' })));
+    li('<b>Preparazione:</b> con 1–3 mosse porti il posto L dove di solito c\'è D, <i>senza toccare il buffer</i>.'),
+    li('<b>T-perm:</b> scambia il buffer con quel posto. Il pezzo del buffer ora è nel posto giusto (spostato).'),
+    li('<b>Preparazione al contrario:</b> rimetti tutto com\'era. Il pezzo torna nel posto L, che ora è giusto.')),
+  el('p', {}, html('span', {}, 'Le regole per scegliere una preparazione: deve portare il posto in D (o in C per gli angoli), <b>non deve muovere il buffer</b>, e deve essere corta. Per gli angoli è uguale, con la Y-perm e il posto C. Nella sezione 11 trovi 5 esempi disegnati.')),
+  el('h3', {}, 'Spigoli (T-perm, destinazione D)'),
+  el('table', { class: 'setups' }, head(), ...setupRows(EDGE_SETUPS, LETTERS.filter((l) => l in EDGE_SETUPS))),
+  el('h3', {}, 'Angoli (Y-perm, destinazione C)'),
+  el('table', { class: 'setups' }, head(), ...setupRows(CORNER_SETUPS, LETTERS.filter((l) => l in CORNER_SETUPS))),
+  el('p', { style: 'font-size:9.5pt;color:#555' }, 'Mancano B e M (spigoli) e A, E, R (angoli): sono il buffer, non si scrivono mai. Tutte le 22 preparazioni degli spigoli e le 21 degli angoli sono controllate dal sito su un cubo simulato, adesivo per adesivo.'));
 
-// Dizionario
-const dict = el('div', { class: 'dict' });
-for (const a of LETTERS) {
-  dict.append(el('section', {}, el('h4', {}, a), ...LETTERS.filter((b) => b !== a).map((b) => el('div', {}, el('b', {}, a + b), el('span', {}, SUGGESTED[a + b] ?? '')))));
-}
-doc.append(el('section', {}, el('h2', {}, '13. Il dizionario delle coppie'),
-  el('p', {}, 'Le parole suggerite dal sito. Le parole che hai cambiato nel Dizionario del sito non compaiono qui: scrivile accanto a penna.'), dict));
+// ---------- 11 Preparazioni illustrate
+const setupExample = (kind, l) => {
+  const sticker = kind === 'edges' ? E : C;
+  const buf = kind === 'edges' ? 'B' : 'A', dest = kind === 'edges' ? 'D' : 'C';
+  const setups = kind === 'edges' ? EDGE_SETUPS : CORNER_SETUPS;
+  const algName = kind === 'edges' ? 'T-perm' : 'Y-perm';
+  const st0 = applyAlg(S0, invertAlg(swapAlg(kind, l)));
+  const st1 = applyAlg(st0, setups[l]);
+  const st2 = applyAlg(st1, kind === 'edges' ? T_PERM : Y_PERM);
+  const st3 = applyAlg(st2, invertAlg(setups[l]));
+  return el('div', { class: 'exbox' },
+    el('h3', {}, `Lettera ${l}: `, alg(setups[l]), ` · ${algName} · `, alg(invertAlg(setups[l]))),
+    el('div', { class: 'ex4' },
+      net(st0, [sticker(buf), sticker(l)], `1. Il buffer (${buf}) ha l'adesivo ${col(st0, sticker(buf))}: va nel posto ${l} (bordo nero).`),
+      net(st1, [sticker(buf), sticker(dest)], `2. Dopo ${setups[l]}: il posto ${l} ora è dove di solito c'è ${dest}. Il buffer non si è mosso.`),
+      net(st2, [sticker(dest)], `3. Dopo la ${algName}: l'adesivo ${col(st0, sticker(buf))} è passato dal buffer al posto ${dest}.`),
+      net(st3, [sticker(l)], `4. Dopo ${invertAlg(setups[l])}: tutto torna com'era e il pezzo è nel suo posto ${l}.${isSolved(st3) ? ' Cubo risolto.' : ''}`)));
+};
+page(el('h2', {}, '11. Le preparazioni, disegnate passo per passo'),
+  el('p', {}, 'In ogni esempio il cubo ha un solo pezzo fuori posto, scambiato con il buffer. Segui i quattro disegni da sinistra a destra, con il cubo in mano: fai le stesse mosse e controlla che il tuo cubo sia uguale.'),
+  setupExample('edges', 'L'), setupExample('edges', 'W'), setupExample('edges', 'F'),
+  setupExample('corners', 'P'), setupExample('corners', 'G'));
+
+// ---------- 12 Tracciare gli spigoli
+const wsteps = walkthroughSteps(WALKTHROUGH_STATE);
+page(el('h2', {}, '12. Tracciare gli spigoli'),
+  el('ol', { class: 'big' },
+    li('Guarda lo spigolo nel buffer (sopra a destra). Prendi il suo <b>adesivo di sopra</b> (quello nella posizione B).'),
+    li('Chiediti: in quale posto deve andare <b>quell\'adesivo</b>? Il colore ti dice la faccia, l\'altro colore ti dice dove. Scrivi la lettera di quel posto.'),
+    li('Ora "fai finta" che il pezzo sia andato lì: guarda il pezzo che si trova <b>in quel posto</b>, prendi l\'adesivo che sta proprio nella posizione della lettera che hai scritto, e ripeti.'),
+    li('Continua finché arrivi a un adesivo che appartiene al buffer (bianco-rosso): il ciclo è finito.')),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Ciclo spezzato'),
+    el('p', {}, html('span', {}, 'Se il ciclo finisce ma ci sono ancora spigoli fuori posto, scegli uno di quelli (uno qualsiasi), <b>scrivi la lettera di un suo adesivo</b> e ricomincia a seguire da lì. Alla fine tornerai a quel pezzo e scriverai la sua <b>altra</b> lettera. Esempio: spezzi con F, e il ciclo si chiude con L (F e L sono lo stesso spigolo).'))),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Spigolo al suo posto ma girato'),
+    el('p', {}, html('span', {}, 'Se uno spigolo è nel posto giusto ma con i colori invertiti, non è risolto. Si sistema con un ciclo spezzato: scrivi le sue due lettere, una dopo l\'altra. Esempio: lo spigolo bianco-verde girato → <b>C I</b>.'))),
+  el('h3', {}, 'Un esempio breve: 4 spigoli fuori posto (lezione 4)'),
+  el('div', { class: 'wt' }, ...wsteps.map((st) => el('div', { class: 'step' },
+    el('div', {}, el('p', {}, st.text)),
+    fig(renderNet(st.state ?? WALKTHROUGH_STATE, { highlight: st.highlight ?? [], size: 9 }), '', 'net-xs')))));
+
+// ---------- 13 Tracciare gli angoli
+const twist = applyAlg(S0, invertAlg(swapAlg('corners', 'O') + ' ' + swapAlg('corners', 'W')));
+page(el('h2', {}, '13. Tracciare gli angoli'),
+  el('p', {}, 'Il principio è lo stesso degli spigoli, ma un angolo ha tre adesivi invece di due. Per non confondersi c\'è una sola regola:'),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'La regola d\'oro degli angoli'),
+    el('p', {}, html('span', {}, 'Leggi <b>sempre l\'adesivo che si trova nella posizione A</b>, cioè l\'adesivo <b>di sopra</b> dell\'angolo buffer (dietro a sinistra). Il colore di quell\'adesivo, insieme agli altri due colori del pezzo, ti dice la lettera: è il posto in cui deve finire <i>proprio quell\'adesivo</i>.'))),
+  el('ol', { class: 'big' },
+    li('Guarda l\'angolo buffer (sopra, dietro a sinistra) e il suo adesivo di sopra.'),
+    li('Trova il posto di quell\'adesivo sulla mappa degli angoli (sezione 8) e scrivi la lettera.'),
+    li('Vai a quel posto: guarda il pezzo che c\'è, e prendi l\'adesivo che sta <b>esattamente</b> nella posizione della lettera appena scritta. Ripeti.'),
+    li('Quando torni a un adesivo del buffer (bianco-arancione-blu: A, E o R) il ciclo è finito. Se restano angoli fuori posto, spezza il ciclo come per gli spigoli.')),
+  el('div', { class: 'exbox' }, el('h3', {}, 'Esempio: un angolo al suo posto ma ruotato'),
+    el('div', { class: 'two' },
+      el('div', {},
+        el('p', {}, html('span', {}, 'Qui due angoli sono nel loro posto ma <b>ruotati</b>: il buffer e quello <b>sotto, dietro a destra</b> (rosso-blu-giallo). Un angolo non si può mai ruotare da solo: i pezzi ruotati sono sempre almeno due.')),
+        el('p', {}, html('span', {}, 'Il buffer contiene il suo pezzo (anche se ruotato), quindi non ti dà nessuna lettera: il ciclo è già finito. Lo spezzi scrivendo una lettera dell\'altro angolo ruotato: <b>O</b>.')),
+        el('p', {}, html('span', {}, 'Ora "fai finta" che quel pezzo sia nel buffer: l\'adesivo nella posizione A sarebbe il <b>giallo</b>, che appartiene al posto <b>W</b>. Scrivi <b>W</b>. Dopo queste due lettere entrambi gli angoli sono girati giusti.')),
+        el('p', {}, html('span', {}, 'Lettere: <span class="big-letters">O W</span>. Due lettere dello stesso pezzo: è il modo per ruotare un angolo al suo posto.'))),
+      net(twist, [C('A'), C('E'), C('R'), C('O'), C('T'), C('W')], 'Bordo nero: i due angoli ruotati, il buffer (A, E, R) e quello sotto dietro a destra (O, T, W).'))),
+  warn('Attenzione', 'Non leggere l\'adesivo che "vedi meglio": leggi sempre quello nella posizione A. Se leggi un altro adesivo dello stesso pezzo, la lettera è sbagliata anche se il pezzo è giusto.', 'Le lettere dei cicli spezzati degli angoli non cambiano la parità: la parità si conta solo sugli spigoli.'));
+
+// ---------- 14 Esempio completo
+const SCR = "F R' L F' D' U R' D R D' R' F' D2 B2 D' R2 L2 U R' F2";
+const ST = applyAlg(S0, SCR);
+const M = referenceMemo(ST);
+const traceRows = (kind, start, letters) => {
+  let st = start; const buf = kind === 'edges' ? EDGE_BUFFER : CORNER_BUFFER;
+  return letters.map((l, i) => {
+    const t = targetLetter(st, kind);
+    const brk = buf.includes(t);
+    const pieceCols = kind === 'edges' ? `${col(st, E('B'))}-${col(st, E('M'))}` : `${col(st, C('A'))}-${col(st, C('E'))}-${col(st, C('R'))}`;
+    const txt = brk
+      ? `Nel buffer è tornato il suo pezzo (${pieceCols}): il ciclo è finito, ma restano pezzi fuori posto. <b>Ciclo spezzato:</b> scegli un pezzo non risolto e scrivi ${l}.`
+      : `Nel buffer c'è il pezzo ${pieceCols}. L'adesivo di sopra (${kind === 'edges' ? col(st, E('B')) : col(st, C('A'))}) va nel posto ${l}.`;
+    st = applyAlg(st, swapAlg(kind, l));
+    return el('tr', { class: brk ? 'brk' : '' }, el('td', {}, String(i + 1)), el('td', {}, html('span', {}, txt)), el('td', {}, el('b', { class: 'big-letters' }, l)));
+  });
+};
+const pairs = (ls) => { const out = []; for (let i = 0; i < ls.length; i += 2) out.push(ls.slice(i, i + 2).join('')); return out; };
+const wordOf = (p) => (p.length === 2 ? SUGGESTED[p] : `(lettera sola: ${p})`);
+let afterEdges = ST; for (const l of M.edges) afterEdges = applyAlg(afterEdges, swapAlg('edges', l));
+const cornerStart = M.parity ? applyAlg(afterEdges, PARITY_ALG) : afterEdges;
+page(el('h2', {}, '14. Un cubo completo, dall\'inizio alla fine'),
+  el('p', {}, html('span', {}, `Prendi il cubo risolto (bianco sopra, verde davanti) ed esegui questa mescolata:`)),
+  el('p', {}, alg(SCR)),
+  el('div', { class: 'two' },
+    el('div', {}, el('p', {}, 'Il tuo cubo deve diventare così (cubo aperto). Se è diverso, risolvilo e rifai la mescolata con calma.'),
+      el('p', {}, html('span', {}, 'Questo esempio contiene tutto: un <b>ciclo spezzato</b> negli spigoli, la <b>parità</b> e un <b>angolo ruotato</b> al suo posto.'))),
+    fig(renderNet(ST, { size: 11 }), '', 'net-xs')),
+  el('h3', {}, 'Fase 1 · Tracciare gli spigoli'),
+  el('table', { class: 'trace' }, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Cosa vedi e cosa pensi'), el('th', {}, 'Scrivi')), ...traceRows('edges', ST, M.edges)),
+  el('p', {}, html('span', {}, `Lettere degli spigoli: <span class="big-letters">${M.edges.join(' ')}</span> → sono <b>${M.edges.length}</b>, ${M.edges.length % 2 ? 'dispari: <b>servirà la parità</b>' : 'pari: niente parità'}.`)));
+page(el('h3', { style: 'margin-top:0' }, 'Fase 2 · Dalle lettere alla storia (spigoli)'),
+  el('p', {}, html('span', {}, pairs(M.edges).map((p) => `<b>${p}</b> = ${wordOf(p)}`).join(' · '))),
+  el('p', {}, html('span', {}, `Storia: <i>"Una <b>${SUGGESTED.SC}</b> gigante lancia un <b>${SUGGESTED.EA}</b> contro <b>${SUGGESTED.KH}</b>, che si nasconde dietro la <b>${SUGGESTED.TV}</b> dove trasmettono <b>${SUGGESTED.XF}</b>… e alla fine compare una grossa L."</i>`)),
+  el('h3', {}, 'Fase 3 · Tracciare gli angoli (sullo stesso cubo mescolato)'),
+  el('table', { class: 'trace' }, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Cosa vedi e cosa pensi'), el('th', {}, 'Scrivi')), ...traceRows('corners', cornerStart, M.corners)),
+  el('p', {}, html('span', {}, `Lettere degli angoli: <span class="big-letters">${M.corners.join(' ')}</span>. Il ciclo spezzato su O e poi W è l'angolo ruotato al suo posto (sezione 13).`)),
+  el('p', {}, html('span', {}, `Parole: ${pairs(M.corners).map((p) => `<b>${p}</b> = ${wordOf(p)}`).join(' · ')}. Storia: <i>"Un <b>${SUGGESTED.PM}</b> balla con una <b>${SUGGESTED.DQ}</b>, che tiene in braccio una <b>${SUGGESTED.LO}</b>… e sul pavimento c'è una W."</i>`)),
+  el('h3', {}, 'Fase 4 · Risolvere (qui bendato)'),
+  el('table', { class: 'trace' }, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Lettera'), el('th', {}, 'Mosse')),
+    ...M.edges.map((l, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('b', {}, `${l} (spigolo)`)), el('td', {}, EDGE_SETUPS[l] ? html('span', {}, `<span class="alg">${EDGE_SETUPS[l]}</span> · T-perm · <span class="alg">${invertAlg(EDGE_SETUPS[l])}</span>`) : 'T-perm'))),
+    M.parity ? el('tr', { class: 'brk' }, el('td', {}, '★'), el('td', {}, el('b', {}, 'Parità')), el('td', {}, 'Lettere degli spigoli dispari: algoritmo della parità.')) : '',
+    ...M.corners.map((l, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('b', {}, `${l} (angolo)`)), el('td', {}, CORNER_SETUPS[l] ? html('span', {}, `<span class="alg">${CORNER_SETUPS[l]}</span> · Y-perm · <span class="alg">${invertAlg(CORNER_SETUPS[l])}</span>`) : 'Y-perm')))),
+  el('p', {}, html('span', {}, `<b>Fase 5 · Controllo:</b> togli la benda. Il cubo è risolto${(() => { let s = ST; for (const l of M.edges) s = applyAlg(s, swapAlg('edges', l)); if (M.parity) s = applyAlg(s, PARITY_ALG); for (const l of M.corners) s = applyAlg(s, swapAlg('corners', l)); return isSolved(s) ? ' (verificato sul cubo simulato)' : ' — ERRORE'; })()}. Se non lo è, guarda la sezione 15.`)));
+
+// ---------- 15 Errori frequenti
+doc.append(el('section', { class: 'page errs' }, el('h2', {}, '15. Errori frequenti, e come evitarli'),
+  ...[
+    ['Il cubo era girato', 'Hai mescolato o tracciato con un altro colore sopra o davanti. Prima di ogni cosa: bianco sopra, verde davanti, rosso a destra.'],
+    ['Preparazione al contrario sbagliata', 'Il contrario di <span class="alg">D L2</span> è <span class="alg">L2 D\'</span>: si invertono l\'ordine <b>e</b> il verso. Controlla sempre nella tabella della sezione 10.'],
+    ['Adesivo sbagliato dello stesso pezzo', 'Negli spigoli leggi l\'adesivo nella posizione B (sopra), negli angoli quello nella posizione A (sopra). Mai "quello che si vede meglio".'],
+    ['Lettera del buffer scritta', 'B, M (spigoli) e A, E, R (angoli) non si scrivono mai. Se ti capita, il ciclo è finito: spezzalo.'],
+    ['Parità dimenticata', 'Conta le lettere degli spigoli prima di bendarti, compresi i cicli spezzati, e scrivi un segno nella storia (per esempio "e poi suona un campanello").'],
+    ['Parità fatta nel momento sbagliato', 'Sempre dopo l\'ultimo spigolo e prima del primo angolo.'],
+    ['Mossa saltata in un algoritmo', 'Succede quando si va di fretta. Piano: la velocità non conta. Se ti accorgi di un errore, non provare a riparare bendato: finisci, togli la benda e riprova da capo.'],
+    ['Ciclo spezzato chiuso male', 'Quando spezzi con un adesivo, alla fine del giro devi scrivere l\'altro adesivo dello stesso pezzo (per gli spigoli). Se non ci torni, hai perso una lettera.'],
+    ['Pezzo girato al suo posto non visto', 'Prima di finire la tracciatura, controlla che tutti i pezzi siano a posto <b>e girati giusti</b>. Un pezzo girato si risolve con due lettere dello stesso pezzo.'],
+  ].map(([t, d]) => el('div', { class: 'box warn' }, el('h3', { style: 'margin-top:0' }, t), html('p', {}, d)))));
+
+// ---------- 16 Procedura
+page(el('h2', {}, '16. La procedura bendato, dall\'inizio alla fine'),
+  el('ol', { class: 'big' },
+    li('Mescola il cubo. Poi tienilo con il bianco sopra e il verde davanti, e non girarlo più.'),
+    li('Traccia gli spigoli (sezione 12), spezzando i cicli quando serve.'),
+    li('Conta le lettere degli spigoli: se sono dispari, ricordati la parità.'),
+    li('Dividi le lettere a coppie, trasforma ogni coppia in una parola (sezione 19) e collega le parole in una storia.'),
+    li('Traccia gli angoli (sezione 13), con un\'altra storia.'),
+    li('Ripassa le due storie una volta, poi benda.'),
+    li('Risolvi gli spigoli, una lettera alla volta: preparazione, T-perm, preparazione al contrario.'),
+    li('Se serve, la parità.'),
+    li('Risolvi gli angoli: preparazione, Y-perm, preparazione al contrario.'),
+    li('Togli la benda!')),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Arrivarci a piccoli gradini (come la lezione 8)'),
+    el('ol', {}, li('Memorizza tutto, poi risolvi a occhi aperti senza rileggere le lettere.'), li('Bendato solo per gli spigoli; gli angoli a occhi aperti.'), li('Il cubo intero bendato. Quando riesci 3 volte su 5, sei pronto per esibirti.'))),
+  el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come scegliere parole che si ricordano'),
+    el('ul', {},
+      li('<b>Oggetti, animali, cibi</b> (scarpa, lontra, pomodoro): i più facili da vedere nella mente.'),
+      li('<b>Personaggi</b> (Gengis Khan, Homer Simpson): funzionano se li conosci davvero. Se un nome non ti dice niente, cambialo.'),
+      li('<b>Azioni</b>: nella storia fai fare cose esagerate, buffe, in movimento. Si ricordano molto meglio di scene normali.'),
+      li('Se una parola del dizionario non ti fa venire in mente un\'immagine in un secondo, scrivi la tua nella colonna vuota (sezione 19) e cambiala anche nel Dizionario del sito.'))),
+  el('h3', {}, 'Le mie note'), ...Array.from({ length: 4 }, () => el('div', { class: 'lines' })));
+
+// ---------- 17-18 Esercizi e soluzioni
+const EXS = ["R2 U F' D2 L B' U2 R' F", "L' D2 F U' R2 B D' L F2 U'", "U F2 R' D B2 L' U2 F' R D2 B U'"];
+page(el('h2', {}, '17. Esercizi di tracciamento su carta'),
+  el('p', {}, 'Per ogni esercizio: fai la mescolata sul cubo risolto (bianco sopra, verde davanti), controlla che sia uguale al disegno, poi scrivi le lettere. Se non hai il cubo, traccia guardando il disegno. Le soluzioni sono nella sezione 18: guardale solo alla fine.'),
+  ...EXS.map((sc, i) => el('div', { class: 'exbox' }, el('h3', {}, `Esercizio ${i + 1}`), el('p', {}, alg(sc)),
+    el('div', { class: 'two' }, fig(renderNet(applyAlg(S0, sc), { size: 9 }), '', 'net-xs'),
+      el('div', {}, el('p', {}, 'Spigoli:'), el('div', { class: 'lines' }), el('p', {}, 'Angoli:'), el('div', { class: 'lines' }), el('p', {}, 'Parità?  ☐ sì   ☐ no'))))));
+page(el('h2', {}, '18. Soluzioni'),
+  el('p', {}, 'Quando spezzi un ciclo puoi scegliere un pezzo diverso dal mio: allora anche le lettere cambiano, e vanno bene lo stesso. Per controllare con sicurezza, scrivi le tue lettere nel tracciamento del sito (lezione 4): il sito accetta ogni scelta giusta.'),
+  ...EXS.map((sc, i) => { const m = referenceMemo(applyAlg(S0, sc)); return el('div', { class: 'exbox' }, el('h3', {}, `Esercizio ${i + 1}`),
+    el('p', {}, html('span', {}, `Spigoli: <span class="big-letters">${m.edges.join(' ') || '—'}</span> (${m.edges.length} lettere)`)),
+    el('p', {}, html('span', {}, `Angoli: <span class="big-letters">${m.corners.join(' ') || '—'}</span>`)),
+    el('p', {}, html('span', {}, `Parità: <b>${m.parity ? 'sì' : 'no'}</b>`))); }),
+  el('h3', {}, 'Cubo vuoto (sezione 9)'), el('p', {}, 'La soluzione sono le mappe delle sezioni 7 e 8.'));
+
+// ---------- 19 Dizionario
+const dict = el('div', { class: 'dict2' });
+for (const a of LETTERS) dict.append(el('section', {}, el('h4', {}, a), ...LETTERS.filter((b) => b !== a).map((b) => el('div', {}, el('b', {}, a + b), el('span', {}, SUGGESTED[a + b] ?? ''), el('i')))));
+doc.append(el('section', {}, el('h2', {}, '19. Il dizionario delle coppie'),
+  el('p', {}, 'Le parole suggerite dal sito. Nella riga a destra di ogni parola scrivi la tua, se ne preferisci un\'altra: la lettera della coppia resta la stessa, cambia solo l\'immagine.'), dict));
 document.body.dataset.ready = '1';
 </script>
 </body>
