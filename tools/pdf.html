@@ -390,6 +390,7 @@ page(el('h2', {}, '14. Un cubo completo, dall\'inizio alla fine'),
       el('p', {}, html('span', {}, 'Questo esempio contiene tutto: un <b>ciclo spezzato</b> negli spigoli, la <b>parità</b> e un <b>angolo ruotato</b> al suo posto.'))),
     fig(renderNet(ST, { size: 11 }), '', 'net-xs')),
   el('h3', {}, 'Fase 1 · Tracciare gli spigoli'),
+  el('p', { style: 'font-size:10pt' }, html('span', {}, '<b>Nota:</b> durante la tracciatura il cubo non si muove, segui gli adesivi con gli occhi. "Il pezzo nel buffer" qui significa il pezzo che ci arriverebbe dopo le lettere precedenti: sul cubo vero lo trovi nel posto dell\'ultima lettera scritta.')),
   el('table', { class: 'trace' }, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Cosa vedi e cosa pensi'), el('th', {}, 'Scrivi')), ...traceRows('edges', ST, M.edges)),
   el('p', {}, html('span', {}, `Lettere degli spigoli: <span class="big-letters">${M.edges.join(' ')}</span> → sono <b>${M.edges.length}</b>, ${M.edges.length % 2 ? 'dispari: <b>servirà la parità</b>' : 'pari: niente parità'}.`)));
 page(el('h3', { style: 'margin-top:0' }, 'Fase 2 · Dalle lettere alla storia (spigoli)'),

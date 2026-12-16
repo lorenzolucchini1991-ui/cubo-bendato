@@ -74,9 +74,11 @@ try {
   await page.goto(URL_ + '#/lezione/4');
   await page.reload();
   await page.waitForSelector('.walkthrough');
-  for (let i = 0; i < 4; i++) await page.locator('.walkthrough').getByRole('button', { name: 'Avanti ▶' }).click();
-  assert.match(await page.locator('.walkthrough').textContent(), /L X R D/);
-  assert.ok((await page.locator('.alg', { hasText: 'T-perm' }).count()) >= 1, 'esempio con separatori');
+  for (let i = 0; i < 4; i++) await page.locator('section.card', { hasText: 'Un esempio guidato' }).locator('.walkthrough').getByRole('button', { name: 'Avanti ▶' }).click();
+  assert.match(await page.locator('section.card', { hasText: 'Un esempio guidato' }).locator('.walkthrough').textContent(), /L X R D/);
+  const setupL = page.locator('section.card', { hasText: 'Esempio disegnato: lettera L' });
+  for (let i = 0; i < 3; i++) await setupL.getByRole('button', { name: 'Avanti ▶' }).click();
+  assert.match(await setupL.textContent(), /Cubo risolto/, 'esempio di preparazione disegnato');
 
   await page.goto(URL_ + '#/palestra');
   await page.waitForSelector('[data-exercise="review"] svg');
@@ -239,6 +241,30 @@ try {
   assert.ok(sw, 'service worker attivo');
   await page.goto(URL_);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  // Lezioni 5 e 8: esempi passo per passo (angolo ruotato, cubo completo).
+  const ex = await browser.newPage();
+  ex.on('pageerror', (e) => errors.push(e.message));
+  await ex.goto(URL_);
+  await ex.evaluate(() => {
+    const lessons = {};
+    for (let n = 1; n <= 8; n++) lessons[n] = { done: false, forced: n < 8, counters: {} };
+    localStorage.setItem('cubo-bendato:v1', JSON.stringify({ version: 1, lessons, quizStats: {}, pairWords: {}, tracedPairs: [], gym: { sequenceN: 4 }, attempts: [] }));
+  });
+  await ex.goto(URL_ + '#/lezione/5');
+  await ex.reload();
+  const tw = ex.locator('section.card', { hasText: 'Angoli ruotati al loro posto' });
+  for (let i = 0; i < 3; i++) await tw.getByRole('button', { name: 'Avanti ▶' }).click();
+  assert.match(await tw.textContent(), /Passo 4 di 4/);
+  assert.match(await tw.textContent(), /Lettere: O W/);
+  const pe = ex.locator('section.card', { hasText: 'Esempio disegnato: lettera P' });
+  assert.equal(await pe.locator('svg').count(), 1);
+  await ex.goto(URL_ + '#/lezione/8');
+  const full = ex.locator('section.card', { hasText: 'Un cubo completo' });
+  const fwd = full.getByRole('button', { name: 'Avanti ▶' });
+  while (await fwd.isEnabled()) await fwd.click();
+  assert.match(await full.textContent(), /il cubo è risolto/);
+  await ex.close();
+
   assert.deepEqual(errors, []);
   console.log('e2e: tutto ok');
 } finally {

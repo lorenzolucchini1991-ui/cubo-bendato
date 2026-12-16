@@ -61,10 +61,15 @@ test('lesson 8 has stepping stones before the full blind solve', () => {
   assert.deepEqual(keys, ['memoSighted', 'edgesBlind']);
 });
 
-test('demo algorithms that start with a setup are displayed with separators', () => {
-  const s = LESSONS[4].sections.find((x) => x.title.includes('lettera P'));
-  assert.equal(s.display, "F' · Y-perm · F");
-  assert.equal(LESSONS[3].sections.find((x) => x.title.includes('lettera L')).display, "L' · T-perm · L");
+test('lessons 4 and 5 show drawn setup examples; 5 the twisted corner; 8 the full example', async () => {
+  const { EDGE_SETUPS, CORNER_SETUPS } = await import('../src/core/op.js');
+  const widgets = (n) => LESSONS[n - 1].sections.map((x) => x.widget).filter(Boolean);
+  const ex = (n, kind) => widgets(n).filter((w) => w.startsWith(`setupExample:${kind}:`)).map((w) => w.split(':')[2]);
+  assert.ok(ex(4, 'edges').length >= 3 && ex(4, 'edges').every((l) => EDGE_SETUPS[l]));
+  assert.ok(ex(5, 'corners').length >= 2 && ex(5, 'corners').every((l) => CORNER_SETUPS[l]));
+  assert.ok(widgets(5).includes('twistExample'));
+  assert.ok(widgets(8).includes('fullExample'));
+  assert.match(LESSONS[5].sections.map((x) => x.text).join(' '), /cicli spezzati/);
 });
 
 test('lesson 2 gives chunks for both T-perm and Y-perm', () => {

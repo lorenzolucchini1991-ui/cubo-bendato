@@ -8,6 +8,9 @@ import { EXERCISES } from '../exercises/index.js';
 import { renderNet, renderIso } from '../cubeview.js';
 import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
 import { letterLabels } from '../../core/speffz.js';
+import { setupExample, twistSteps, fullExample, algChanges } from '../../core/examples.js';
+import { pairUp } from '../../core/guided.js';
+import { wordFor } from '../../core/memory.js';
 
 // Contesto passato agli esercizi: leggono e aggiornano i progressi e i contatori della lezione.
 export function lessonContext(app, n) {
@@ -22,20 +25,41 @@ export function lessonContext(app, n) {
   return ctx;
 }
 
-// Esempio guidato: lo sviluppo del cubo passo per passo, con il buffer e la destinazione evidenziati.
-function mountWalkthrough(card) {
-  const steps = walkthroughSteps(WALKTHROUGH_STATE);
+// Esempio passo per passo: lo sviluppo del cubo, con gli adesivi da guardare evidenziati.
+function mountStepper(card, steps) {
   let i = 0;
   const view = h('div', { class: 'walkthrough' });
   const draw = () => {
     const st = steps[i];
-    view.replaceChildren(h('p', { class: 'counter' }, `Passo ${Math.min(i + 1, steps.length)} di ${steps.length}`), renderNet(st.state, { highlight: st.highlight, size: 24 }), h('p', {}, st.text),
+    view.replaceChildren(h('p', { class: 'counter' }, `Passo ${i + 1} di ${steps.length}`),
+      st.state ? renderNet(st.state, { highlight: st.highlight ?? [], size: 24 }) : '',
+      st.moves ? h('p', {}, h('span', { class: 'alg' }, st.moves)) : '',
+      h('p', {}, st.text), st.extra ?? '',
       h('div', { class: 'row' },
         h('button', { type: 'button', disabled: i === 0, onclick: () => { i--; draw(); } }, '◀ Indietro'),
         h('button', { type: 'button', class: 'primary', disabled: i === steps.length - 1, onclick: () => { i++; draw(); } }, 'Avanti ▶')));
   };
   card.append(view);
   draw();
+}
+
+const mountWalkthrough = (card) => mountStepper(card, walkthroughSteps(WALKTHROUGH_STATE));
+
+// L'esempio completo: mescolata, spigoli, parole, angoli, risoluzione.
+function fullExampleSteps(progress) {
+  const ex = fullExample();
+  const words = (letters) => pairUp(letters).map((p) => (p.length === 2 ? `${p} = ${wordFor(progress, p)}` : `${p} (lettera sola)`)).join(' · ');
+  const el = ex.edges.map((r) => r.letter), cl = ex.corners.map((r) => r.letter);
+  return [
+    { state: ex.state, text: `Parti dal cubo risolto (bianco sopra, verde davanti) ed esegui la mescolata qui sopra. Il tuo cubo deve diventare così. Se è diverso, risolvilo e rifai la mescolata con calma.`, extra: h('p', {}, h('span', { class: 'alg' }, ex.scramble)) },
+    { text: 'Prima di iniziare, una cosa importante. Durante la tracciatura il tuo cubo NON si muove: segui gli adesivi solo con gli occhi. Nei disegni che seguono, invece, il cubo cambia a ogni lettera, come se le lettere precedenti fossero già state risolte: così il pezzo da guardare è sempre nel buffer. Sul cubo vero, "il pezzo nel buffer" è quello che si trova nel posto dell\'ultima lettera che hai scritto.' },
+    ...ex.edges.map((r, i) => ({ state: r.state, highlight: r.highlight, text: `Spigoli, lettera ${i + 1}: ${r.text} Scrivi ${r.letter}.${r.brk ? ' (Questa lettera conta per la parità come tutte le altre.)' : ''}` })),
+    { text: `Lettere degli spigoli: ${el.join(' ')}. Sono ${el.length}: ${el.length % 2 ? 'dispari, quindi servirà la parità' : 'pari, niente parità'}. A coppie, con le tue parole: ${words(el)}. Ora collegale in una storia buffa.` },
+    ...ex.corners.map((r, i) => ({ state: r.state, highlight: r.highlight, text: `Angoli, lettera ${i + 1}: ${r.text} Scrivi ${r.letter}.` })),
+    { text: `Lettere degli angoli: ${cl.join(' ')}. A coppie: ${words(cl)}. Il ciclo spezzato su O e poi W è l'angolo ruotato al suo posto. Ora puoi bendarti.` },
+    { text: 'La risoluzione, una riga alla volta:', extra: h('ol', {}, ...ex.solve.map((s) => h('li', {}, s.kind === 'parity' ? 'Parità (le lettere degli spigoli erano dispari)' : `${s.letter} (${s.kind === 'edges' ? 'spigolo' : 'angolo'}): `, s.kind === 'parity' ? '' : h('span', { class: 'alg' }, s.display)))) },
+    { state: ex.solve.reduce((st, s) => applyAlg(st, s.moves), ex.state), text: 'Togli la benda: il cubo è risolto. Se il tuo non lo è, rileggi gli errori frequenti qui sotto e riprova con calma.' },
+  ];
 }
 
 // Lo sviluppo del cubo risolto con la lettera scritta su ogni spigolo o angolo.
@@ -67,13 +91,16 @@ export function render(root, app, nStr) {
   for (const s of lesson.sections) {
     const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
     if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
+    if (s.widget?.startsWith('setupExample:')) { const [, kind, l] = s.widget.split(':'); mountStepper(card, setupExample(kind, l)); }
+    if (s.widget === 'twistExample') mountStepper(card, twistSteps());
+    if (s.widget === 'fullExample') mountStepper(card, fullExampleSteps(app.progress));
     if (s.widget?.startsWith('letterMap:')) card.append(letterMap(s.widget.split(':')[1]));
     if (s.alg) {
       const before = startState(s);
       card.append(h('div', { class: 'before-after' },
         h('figure', {}, renderIso(before, { size: 20 }), h('figcaption', {}, s.start === 'case' ? 'Prima: cosa vedi sul cubo' : 'Prima')),
         h('span', { class: 'ba-arrow', 'aria-hidden': 'true' }, '→'),
-        h('figure', {}, renderIso(applyAlg(before, s.alg), { size: 20 }), h('figcaption', {}, 'Dopo l\'algoritmo'))));
+        h('figure', {}, renderIso(applyAlg(before, s.alg), { size: 20, highlight: s.showChanges ? algChanges(s.alg) : [] }), h('figcaption', {}, s.showChanges ? 'Dopo una volta (bordo nero: cosa è cambiato)' : 'Dopo l\'algoritmo'))));
       card.append(h('p', {}, h('span', { class: 'alg' }, s.display ?? s.alg)));
       mountPlayer(card, before, s.alg);
     }
