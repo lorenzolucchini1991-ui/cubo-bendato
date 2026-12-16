@@ -131,6 +131,12 @@ try {
   }
   await page.getByText('Gli spigoli sono a posto').waitFor();
 
+  // Promemoria: link al quaderno PDF, che esiste.
+  await page.goto(URL_ + '#/promemoria');
+  const pdfHref = await page.getByRole('link', { name: 'Scarica il quaderno in PDF' }).getAttribute('href');
+  const pdfRes = await page.request.get(URL_ + pdfHref);
+  assert.equal(pdfRes.status(), 200);
+  assert.equal(pdfRes.headers()['content-type'], 'application/pdf');
   // Promemoria: posizioni, algoritmi con cubo virtuale, mappe delle lettere.
   await page.goto(URL_ + '#/promemoria');
   await page.waitForSelector('.cheat-alg');

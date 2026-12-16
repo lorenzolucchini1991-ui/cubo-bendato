@@ -31,7 +31,10 @@ function algRow({ name, alg, note, start }) {
 
 export function render(root) {
   root.append(h('h1', {}, 'Promemoria'),
-    h('p', { class: 'lead' }, 'Tutto quello che serve ricordare, in una pagina. Aprila quando hai un dubbio.'));
+    h('p', { class: 'lead' }, 'Tutto quello che serve ricordare, in una pagina. Aprila quando hai un dubbio.'),
+    h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Il quaderno da stampare'),
+      h('p', {}, 'Tutto il corso su carta: il percorso con i tempi, le mosse, gli algoritmi, le mappe delle lettere, il cubo vuoto da riempire a matita, un esempio completo e il dizionario delle coppie.'),
+      h('a', { class: 'btn primary', style: 'display:inline-block;text-decoration:none', href: 'docs/cubo-bendato.pdf', download: 'cubo-bendato.pdf' }, 'Scarica il quaderno in PDF')));
   for (const s of CHEATSHEET) {
     const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title));
     if (s.widget === 'orientations') card.append(orientations());
