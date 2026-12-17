@@ -68,6 +68,7 @@ export function letterMap(kind) {
 }
 
 function startState(section) {
+  if (section.startAlg) return applyAlg(solved(), section.startAlg);
   if (section.start === 'case') return applyAlg(applyAlg(solved(), 'z2'), invertAlg(section.alg));
   return solved();
 }
@@ -98,11 +99,11 @@ export function render(root, app, nStr) {
     if (s.alg) {
       const before = startState(s);
       card.append(h('div', { class: 'before-after' },
-        h('figure', {}, renderIso(before, { size: 20 }), h('figcaption', {}, s.start === 'case' ? 'Prima: cosa vedi sul cubo' : 'Prima')),
+        h('figure', {}, renderIso(before, { size: 20, from: s.view === 'below' ? 'below' : 'above' }), h('figcaption', {}, s.start === 'case' || s.startAlg ? `Prima: cosa vedi sul cubo${s.view === 'below' ? ' (visto da sotto)' : ''}` : 'Prima')),
         h('span', { class: 'ba-arrow', 'aria-hidden': 'true' }, '→'),
-        h('figure', {}, renderIso(applyAlg(before, s.alg), { size: 20, highlight: s.showChanges ? algChanges(s.alg) : [] }), h('figcaption', {}, s.showChanges ? 'Dopo una volta (bordo nero: cosa è cambiato)' : 'Dopo l\'algoritmo'))));
+        h('figure', {}, renderIso(applyAlg(before, s.alg), { size: 20, highlight: s.showChanges ? algChanges(s.alg) : [], from: s.view === 'below' ? 'below' : 'above' }), h('figcaption', {}, s.showChanges ? 'Dopo una volta (bordo nero: cosa è cambiato)' : 'Dopo l\'algoritmo'))));
       card.append(h('p', {}, h('span', { class: 'alg' }, s.display ?? s.alg)));
-      mountPlayer(card, before, s.alg);
+      mountPlayer(card, before, s.alg, { view: s.view === 'below' ? 'below' : 'iso' });
     }
     root.append(card);
   }

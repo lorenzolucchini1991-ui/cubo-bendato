@@ -44,7 +44,7 @@ export function mountPlayer(container, startState, alg, { view = 'iso' } = {}) {
   const draw = () => {
     const next = p.nextMove;
     const arrows = next ? moveArrows(next) : [];
-    stage.replaceChildren(view === 'net' ? renderNet(p.state) : renderIso(p.state, { arrows }));
+    stage.replaceChildren(view === 'net' ? renderNet(p.state) : view === 'below' ? renderIso(p.state, { from: 'below' }) : renderIso(p.state, { arrows }));
     big.textContent = next ? `Prossima mossa: ${next}` : (p.total ? 'Fatto!' : '');
     desc.textContent = next ? describeMove(next) : (p.total ? 'Hai eseguito tutta la sequenza. Premi ↺ per rivederla.' : '');
     tokens.forEach((t, i) => { t.classList.toggle('current', i === p.index); t.classList.toggle('done', i < p.index); });

@@ -203,8 +203,9 @@ const l1 = LESSONS[0].sections;
 page(el('h2', {}, '3. Il metodo a strati (ripasso)'),
   el('p', {}, l1[0].text),
   ...l1.slice(1).map((s) => el('div', { class: 'step' },
-    el('div', {}, el('h3', { style: 'margin-top:0' }, s.title), el('p', {}, s.text), s.alg ? alg(s.alg) : ''),
-    s.alg ? el('div', { class: 'row' }, fig(renderIso(caseStart(s.alg), { size: 13 }), 'prima', 'iso-s'), fig(renderIso(applyAlg(caseStart(s.alg), s.alg), { size: 13 }), 'dopo', 'iso-s')) : el('span'))));
+    el('div', {}, el('h3', { style: 'margin-top:0' }, s.title), el('p', {}, s.text), s.alg ? alg(s.display ?? s.alg) : ''),
+    s.alg ? (() => { const st = s.startAlg ? applyAlg(S0, s.startAlg) : caseStart(s.alg); const from = s.view === 'below' ? 'below' : 'above';
+      return el('div', { class: 'row' }, fig(renderIso(st, { size: 13, from }), from === 'below' ? 'prima (da sotto)' : 'prima', 'iso-s'), fig(renderIso(applyAlg(st, s.alg), { size: 13, from }), 'dopo', 'iso-s')); })() : el('span'))));
 
 // ---------- 4 Imparare un algoritmo
 const days = ['Giorno 1', 'Giorno 2', 'Giorno 3', 'Giorno 4', 'Giorno 5', 'Giorno 6', 'Giorno 7'];

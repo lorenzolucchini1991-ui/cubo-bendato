@@ -99,3 +99,16 @@ test('lessons 4,5,7,8 link a guided level', () => {
   assert.equal(LESSONS[7].guided, 3);
   assert.equal(LESSONS[0].guided, undefined);
 });
+
+test('lesson 1 alternatives (Sune, yellow-down sexy move) really work', async () => {
+  const { solved, applyAlg, invertAlg, isSolved } = await import('../src/core/cube.js');
+  const s = (t) => LESSONS[0].sections.find((x) => x.title.startsWith(t));
+  const sune = s('5b');
+  assert.match(sune.alg, /^R U R' U R U2 R'/);
+  const caseState = applyAlg(applyAlg(solved(), 'z2'), invertAlg(sune.alg));
+  assert.equal(applyAlg(caseState, sune.alg), applyAlg(solved(), 'z2'));
+  const down = s('7b');
+  assert.equal(down.view, 'below');
+  assert.ok(!isSolved(applyAlg(solved(), down.startAlg)));
+  assert.ok(isSolved(applyAlg(applyAlg(solved(), down.startAlg), down.alg)));
+});
