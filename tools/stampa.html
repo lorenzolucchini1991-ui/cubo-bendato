@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cubo Bendato — da ritagliare</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #1c1c1c; font-size: 11pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6mm; }
+  h2 { font-size: 16pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid #2b5bd7; color: #1d3f9c; }
+  h3 { font-size: 12.5pt; margin: 4mm 0 1.5mm; }
+  p { margin: 1.5mm 0; }
+  .page { break-after: page; }
+  .cover { display: flex; flex-direction: column; justify-content: center; min-height: 250mm; text-align: center; }
+  .cover p { font-size: 13pt; color: #555; }
+  .alg { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 12pt; background: #eef1f8; padding: 1mm 2.5mm; border-radius: 2mm; display: inline-block; word-spacing: 1.5mm; }
+  .chunks .alg { margin-right: 2mm; }
+  .box { border: 1px solid #ccd; border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .tip { background: #fff7e0; border-color: #f0d58a; }
+  .row { display: flex; gap: 6mm; align-items: center; justify-content: center; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: 9.5pt; color: #555; }
+  .iso svg { width: 36mm; height: auto; }
+  .iso-s svg { width: 26mm; height: auto; }
+  .net svg { width: 150mm; height: auto; display: block; margin: 2mm auto; }
+  .net-s svg { width: 118mm; height: auto; display: block; margin: 1mm auto; }
+  .step { display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: center; break-inside: avoid; border-bottom: 1px solid #e3e3e3; padding: 2.5mm 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+  td, th { border: 1px solid #ccd; padding: 1mm 2mm; text-align: left; }
+  th { background: #eef1f8; }
+  .setups td:nth-child(2), .setups td:nth-child(5) { font-family: "DejaVu Sans Mono", Menlo, monospace; }
+  .dict { columns: 3; column-gap: 6mm; font-size: 9pt; }
+  .dict section { break-inside: avoid; margin-bottom: 2.5mm; }
+  .dict h4 { margin: 0 0 .8mm; font-size: 10.5pt; color: #1d3f9c; }
+  .dict div { display: flex; gap: 2mm; }
+  .dict b { font-family: "DejaVu Sans Mono", Menlo, monospace; width: 7mm; }
+  ol, ul { margin: 1.5mm 0; padding-left: 6mm; }
+  li { margin: .8mm 0; }
+  .wt .step { padding: 1.2mm 0; }
+  .net-xs svg { width: 44mm; height: auto; }
+  .plan td, .gloss td { padding: 1.6mm 2.5mm; }
+  .plan .ck, .train .ck { text-align: center; font-size: 11pt; }
+  .plan .time { white-space: nowrap; font-weight: bold; color: #1d3f9c; }
+  .plan .where { color: #555; font-size: 9pt; }
+  .gloss td:first-child { width: 30mm; }
+  .train { font-size: 8.5pt; } .train .ck { font-size: 8.5pt; letter-spacing: -.3mm; }
+  ol.big li { margin: 2mm 0; }
+  .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .mv { display: flex; align-items: center; gap: 3mm; break-inside: avoid; }
+  .mv svg { width: 22mm; height: auto; }
+  .mv p { margin: 0; font-size: 9.5pt; }
+  .mvname { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 15pt; }
+  .chunk small { color: #1d3f9c; font-weight: bold; margin-right: .8mm; }
+  .setups td, .setups th { padding: .55mm 2mm; }
+  .setups td:nth-child(3), .setups td:nth-child(6) { font-family: "DejaVu Sans Mono", Menlo, monospace; color: #555; }
+  .ex4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0; }
+  .ex4 figure svg { width: 100%; height: auto; }
+  .ex4 figcaption { font-size: 8.5pt; line-height: 1.25; }
+  .exbox { border: 1px solid #ccd; border-radius: 3mm; padding: 2mm 4mm; margin: 2.5mm 0; break-inside: avoid; }
+  .exbox h3 { margin: 0 0 1mm; }
+  .trace td, .trace th { font-size: 9.5pt; padding: .9mm 2mm; vertical-align: top; }
+  .trace td:first-child { width: 7mm; text-align: center; }
+  .trace .brk { background: #fff3d6; }
+  .big-letters { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 14pt; letter-spacing: 1mm; }
+  .warn { background: #fdecec; border-color: #f2b8b8; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .solution { border-top: 1px dashed #bbb; padding-top: 2mm; margin-top: 2mm; }
+  .dict2 { columns: 3; column-gap: 5mm; font-size: 8.6pt; }
+  .dict2 section { break-inside: avoid; margin-bottom: 2mm; }
+  .dict2 h4 { margin: 0 0 .6mm; font-size: 10pt; color: #1d3f9c; }
+  .dict2 div { display: grid; grid-template-columns: 6.5mm 1fr 16mm; gap: 1mm; align-items: end; }
+  .dict2 b { font-family: "DejaVu Sans Mono", Menlo, monospace; }
+  .dict2 i { border-bottom: 1px solid #bbb; height: 3.6mm; }
+  .moves3 { grid-template-columns: 1fr 1fr 1fr; gap: 1.5mm 4mm; }
+  .moves3 .mv svg { width: 17mm; }
+  .moves3 .mv p { font-size: 8.6pt; }
+  .errs .box { padding: 1.6mm 4mm; margin: 1.8mm 0; }
+  .errs .box p { margin: .5mm 0; font-size: 10pt; }
+  .lines { border-bottom: 1px solid #bbb; height: 8mm; }
+</style>
+</head>
+<body>
+<main id="doc"></main>
+<script type="module">
+import { buildPrintables, PRINT_CSS } from './printables.js';
+document.head.append(Object.assign(document.createElement('style'), { textContent: PRINT_CSS }));
+const doc = document.getElementById('doc');
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== '')); return e; };
+const page = (...kids) => doc.append(el('section', { class: 'page' }, ...kids));
+buildPrintables({ page, el });
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

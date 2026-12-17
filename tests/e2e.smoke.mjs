@@ -146,6 +146,10 @@ try {
   const pdfRes = await page.request.get(URL_ + pdfHref);
   assert.equal(pdfRes.status(), 200);
   assert.equal(pdfRes.headers()['content-type'], 'application/pdf');
+  const cutHref = await page.getByRole('link', { name: 'Scarica le pagine da ritagliare' }).getAttribute('href');
+  const cutRes = await page.request.get(URL_ + cutHref);
+  assert.equal(cutRes.status(), 200);
+  assert.equal(cutRes.headers()['content-type'], 'application/pdf');
   // Promemoria: posizioni, algoritmi con cubo virtuale, mappe delle lettere.
   await page.goto(URL_ + '#/promemoria');
   await page.waitForSelector('.cheat-alg');

@@ -18,11 +18,13 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error(e); process.exitCode = 1; });
-await page.goto(`http://localhost:${port}/tools/pdf.html`);
-await page.waitForSelector('body[data-ready="1"]');
-await page.pdf({ path: join(root, 'docs/cubo-bendato.pdf'), format: 'A4', printBackground: true, displayHeaderFooter: true,
-  headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Cubo Bendato · pagina <span class="pageNumber"></span> di <span class="totalPages"></span></div>',
-  margin: { top: '14mm', bottom: '16mm', left: '14mm', right: '14mm' } });
+for (const [src, out] of [['tools/pdf.html', 'docs/cubo-bendato.pdf'], ['tools/stampa.html', 'docs/cubo-da-ritagliare.pdf']]) {
+  await page.goto(`http://localhost:${port}/${src}`);
+  await page.waitForSelector('body[data-ready="1"]');
+  await page.pdf({ path: join(root, out), format: 'A4', printBackground: true, displayHeaderFooter: true,
+    headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Cubo Bendato · pagina <span class="pageNumber"></span> di <span class="totalPages"></span></div>',
+    margin: { top: '14mm', bottom: '16mm', left: '14mm', right: '14mm' } });
+  console.log('scritto', out);
+}
 await browser.close();
 server.close();
-console.log('scritto docs/cubo-bendato.pdf');

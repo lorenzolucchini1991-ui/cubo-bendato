@@ -92,6 +92,8 @@ import { SUGGESTED } from '../src/content/words.js';
 import { moveArrows, describeMove } from '../src/ui/moveinfo.js';
 import { walkthroughSteps, WALKTHROUGH_STATE } from '../src/core/walkthrough.js';
 import { COLOR_NAMES } from '../src/core/guided.js';
+import { buildPrintables, PRINT_CSS } from './printables.js';
+document.head.append(Object.assign(document.createElement('style'), { textContent: PRINT_CSS }));
 
 const doc = document.getElementById('doc');
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== '')); return e; };
@@ -463,8 +465,11 @@ page(el('h2', {}, '18. Soluzioni'),
 // ---------- 19 Dizionario
 const dict = el('div', { class: 'dict2' });
 for (const a of LETTERS) dict.append(el('section', {}, el('h4', {}, a), ...LETTERS.filter((b) => b !== a).map((b) => el('div', {}, el('b', {}, a + b), el('span', {}, SUGGESTED[a + b] ?? ''), el('i')))));
-doc.append(el('section', {}, el('h2', {}, '19. Il dizionario delle coppie'),
+doc.append(el('section', { class: 'page' }, el('h2', {}, '19. Il dizionario delle coppie'),
   el('p', {}, 'Le parole suggerite dal sito. Nella riga a destra di ogni parola scrivi la tua, se ne preferisci un\'altra: la lettera della coppia resta la stessa, cambia solo l\'immagine.'), dict));
+
+// ---------- 20 Da ritagliare
+buildPrintables({ page, el, num: 20 });
 document.body.dataset.ready = '1';
 </script>
 </body>
