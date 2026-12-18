@@ -17,11 +17,12 @@ export function render(root, app) {
     if (r.error) msg.replaceChildren(h('div', { class: 'feedback bad' }, r.error));
   });
   const loadBtn = h('button', { type: 'button', class: fresh ? 'primary' : '', onclick: () => file.click() }, '📂 Carica il file dei progressi');
-  if (fresh || p.fileMode) {
+  root.append(accountCard(app));
+  if (!app.session && (fresh || p.fileMode)) {
     root.append(h('section', { class: 'card save-card', 'aria-label': 'Il tuo salvataggio' },
-      h('h2', { style: 'margin-top:0' }, fresh ? 'Riprendi il tuo salvataggio' : 'Il tuo salvataggio'),
+      h('h2', { style: 'margin-top:0' }, fresh ? 'Oppure: il file di salvataggio' : 'Il tuo salvataggio su file'),
       fresh
-        ? h('p', {}, 'Il tuo browser cancella i dati quando lo chiudi (per esempio Brave)? Carica l\'ultimo file dei progressi che hai salvato e riparti da dove eri. È il file più recente che inizia con "cubo-bendato-progressi", nella cartella Download.')
+        ? h('p', {}, 'Senza account puoi salvare i progressi in un file: carica l\'ultimo che hai salvato (il più recente che inizia con "cubo-bendato-progressi", nella cartella Download).')
         : h('p', {}, app.lastSavedAt ? `Ultimo salvataggio nel file: ${formatSavedAt(app.lastSavedAt)}.` : 'Prima di chiudere il browser premi "Salva nel file": scarica un file con tutti i progressi.'),
       h('p', {}, loadBtn, ' ', h('button', { type: 'button', onclick: () => app.saveToFile() }, '💾 Salva nel file')),
       fresh ? h('p', { class: 'meta' }, 'Prima volta? Inizia pure: dal primo salvataggio nel file, il sito ti ricorderà di salvare prima di chiudere.') : '',
@@ -58,4 +59,39 @@ export function render(root, app) {
       h('p', {}, 'Esercizi brevi da fare quando vuoi: parole per le coppie di lettere, sequenze da ricordare, ripasso delle lettere.'),
       h('a', { href: '#/palestra', class: 'btn primary' }, 'Vai alla palestra')),
   );
+}
+
+// "Il tuo account": entra o crea l'account; i progressi si salvano da soli online.
+function accountCard(app) {
+  const card = h('section', { class: 'card account-card', 'aria-label': 'Il tuo account' });
+  if (app.session) {
+    card.append(h('h2', { style: 'margin-top:0' }, 'Il tuo account'),
+      h('p', {}, `Sei dentro come ${app.session.email}. I progressi si salvano online da soli, a ogni passo.`),
+      app.cloud.at ? h('p', { class: 'meta' }, `Ultimo salvataggio online: ${formatSavedAt(app.cloud.at)}.`) : '',
+      h('button', { type: 'button', onclick: () => app.logout() }, 'Esci'));
+    return card;
+  }
+  const email = h('input', { type: 'email', autocomplete: 'username', 'aria-label': 'Email', placeholder: 'La tua email' });
+  const pass = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Password', placeholder: 'Password (almeno 6 caratteri)' });
+  const msg = h('div');
+  const busy = (on) => card.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  const go = async (create) => {
+    if (!email.value.trim() || !pass.value) { msg.replaceChildren(h('div', { class: 'feedback bad' }, 'Scrivi email e password.')); return; }
+    busy(true); msg.replaceChildren(h('p', { class: 'meta' }, 'Un momento…'));
+    const err = await app.login(email.value, pass.value, create);
+    if (err) { busy(false); msg.replaceChildren(h('div', { class: 'feedback bad' }, err)); }
+  };
+  const reset = async () => {
+    if (!email.value.trim()) { msg.replaceChildren(h('div', { class: 'feedback bad' }, 'Scrivi prima la tua email.')); return; }
+    const err = await app.resetPassword(email.value);
+    msg.replaceChildren(h('div', { class: err ? 'feedback bad' : 'feedback ok' }, err ?? 'Ti ho mandato un\'email per scegliere una nuova password (guarda anche nello spam).'));
+  };
+  const form = h('form', { class: 'account-form' }, email, pass,
+    h('p', {}, h('button', { type: 'submit', class: 'primary' }, 'Entra'), ' ', h('button', { type: 'button', onclick: () => go(true) }, 'Crea account')),
+    h('p', { class: 'meta' }, h('a', { href: '#/', onclick: (e) => { e.preventDefault(); reset(); } }, 'Password dimenticata?')));
+  form.addEventListener('submit', (e) => { e.preventDefault(); go(false); });
+  card.append(h('h2', { style: 'margin-top:0' }, 'Entra nel tuo account'),
+    h('p', {}, 'Con l\'account i progressi si salvano online da soli: anche se il browser cancella tutto alla chiusura, entri e riprendi da dove eri. La prima volta premi "Crea account".'),
+    form, msg);
+  return card;
 }

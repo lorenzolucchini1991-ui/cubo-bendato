@@ -308,6 +308,52 @@ try {
   await s2.locator('.savebar.warn').waitFor();
   await c2.close();
 
+  // Account online (Firebase finto): crea account, i progressi si salvano da soli; da un browser vuoto si rientra e si riprende.
+  const cloudDb = {};
+  const fakeCloud = async (ctx) => {
+    await ctx.route(/identitytoolkit\.googleapis\.com/, async (r) => {
+      const body = JSON.parse(r.request().postData());
+      if (/signInWithPassword/.test(r.request().url()) && body.password !== 'segreto1') return r.fulfill({ status: 400, json: { error: { message: 'INVALID_LOGIN_CREDENTIALS' } } });
+      return r.fulfill({ json: { localId: 'u1', email: body.email, idToken: 'tok', refreshToken: 'ref', expiresIn: '3600' } });
+    });
+    await ctx.route(/firestore\.googleapis\.com/, async (r) => {
+      assert.equal(r.request().headers().authorization, 'Bearer tok');
+      if (r.request().method() === 'PATCH') { cloudDb.u1 = JSON.parse(r.request().postData()); return r.fulfill({ json: cloudDb.u1 }); }
+      return cloudDb.u1 ? r.fulfill({ json: cloudDb.u1 }) : r.fulfill({ status: 404, json: {} });
+    });
+  };
+  const a1 = await browser.newContext(); await fakeCloud(a1);
+  const p1 = await a1.newPage();
+  await p1.goto(URL_ + '#/');
+  const acc = p1.getByRole('region', { name: 'Il tuo account' });
+  await acc.getByLabel('Email').fill('io@esempio.it');
+  await acc.getByLabel('Password').fill('segreto1');
+  await acc.getByRole('button', { name: 'Crea account' }).click();
+  await p1.getByText('Sei dentro come io@esempio.it').waitFor();
+  assert.ok(cloudDb.u1, 'al primo accesso carica i progressi del browser');
+  await p1.goto(URL_ + '#/lezione/1');
+  await p1.getByRole('button', { name: 'Sblocca comunque la prossima lezione' }).click();
+  for (let i = 0; i < 40 && !/"forced": true/.test(cloudDb.u1.fields.data.stringValue); i++) await p1.waitForTimeout(250);
+  assert.match(cloudDb.u1.fields.data.stringValue, /"forced": true/, 'salvato online da solo');
+  await p1.locator('.savebar.ok', { hasText: 'Salvato online' }).waitFor({ timeout: 3000 });
+  await a1.close();
+  const a2 = await browser.newContext(); await fakeCloud(a2);
+  const p2 = await a2.newPage();
+  await p2.goto(URL_ + '#/');
+  const acc2 = p2.getByRole('region', { name: 'Il tuo account' });
+  await acc2.getByLabel('Email').fill('io@esempio.it');
+  await acc2.getByLabel('Password').fill('sbagliata');
+  await acc2.getByRole('button', { name: 'Entra' }).click();
+  await acc2.getByText('Email o password sbagliate.').waitFor();
+  await acc2.getByLabel('Password').fill('segreto1');
+  await acc2.getByRole('button', { name: 'Entra' }).click();
+  await p2.getByText('Sei dentro come io@esempio.it').waitFor();
+  await p2.getByRole('region', { name: 'Riprendi da dove eri' }).waitFor();
+  assert.equal(await p2.evaluate(() => JSON.parse(localStorage.getItem('cubo-bendato:v1')).lessons[1].forced), true);
+  await p2.getByRole('button', { name: 'Esci' }).click();
+  await p2.getByRole('region', { name: 'Il tuo account' }).getByRole('button', { name: 'Entra' }).waitFor();
+  await a2.close();
+
   console.log('e2e: tutto ok');
 } finally {
   await browser.close();

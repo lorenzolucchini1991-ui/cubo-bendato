@@ -123,3 +123,4 @@ a.btn { text-decoration: none; display: inline-block; }
 .savebar.warn { background: #fff4e0; border: 1px solid #f0c987; }
 .savebar.ok { background: #e9f7ee; border: 1px solid #9fd6b1; color: #1b6b3a; }
 .savebar button { margin: 0; }
+.account-form input { display: block; width: 100%; max-width: 360px; margin: .4rem 0; padding: .55rem .7rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; }
