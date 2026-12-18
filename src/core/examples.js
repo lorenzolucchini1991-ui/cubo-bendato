@@ -42,6 +42,18 @@ export function twistSteps() {
   ];
 }
 
+// Due spigoli al loro posto ma girati: il buffer e quello davanti sopra.
+export const FLIP_STATE = applyAlg(S0, invertAlg(`${swapAlg('edges', 'C')} ${swapAlg('edges', 'I')}`));
+export function flipSteps() {
+  const afterC = applyAlg(FLIP_STATE, swapAlg('edges', 'C'));
+  return [
+    { state: FLIP_STATE, highlight: ['B', 'M', 'C', 'I'].map(E), text: 'Due spigoli sono nel loro posto ma girati, con i colori invertiti: il buffer (B, M) e quello sopra, davanti (C, I). Uno spigolo non si può mai girare da solo: quelli girati sono sempre almeno due.' },
+    { state: FLIP_STATE, highlight: [E('B'), E('C')], letter: 'C', text: 'Il buffer contiene il suo pezzo (anche se girato), quindi non ti dà nessuna lettera: il ciclo è già finito. Lo spezzi scrivendo una lettera dell\'altro spigolo girato: C.' },
+    { state: afterC, highlight: [E('B'), E('I')], letter: 'I', text: `Ora quel pezzo è nel buffer: l'adesivo nella posizione B è il ${col(afterC, E('B'))}, che appartiene al posto I. Scrivi I.` },
+    { state: applyAlg(afterC, swapAlg('edges', 'I')), highlight: [], text: 'Lettere: C I. Le due lettere dello stesso spigolo, una dopo l\'altra: è il modo per girare uno spigolo al suo posto. Contano tutte e due per la parità.' },
+  ];
+}
+
 // Un cubo completo: ciclo spezzato negli spigoli, parità, angolo ruotato.
 export const FULL_SCRAMBLE = "F R' L F' D' U R' D R D' R' F' D2 B2 D' R2 L2 U R' F2";
 function traceRows(kind, start, letters) {

@@ -7,7 +7,7 @@ const IMPORT_ERROR = 'File non valido: i progressi attuali non sono stati toccat
 export function defaultProgress() {
   const lessons = {};
   for (let n = 1; n <= 8; n++) lessons[n] = { done: false, forced: false, counters: {} };
-  return { version: 1, lessons, quizStats: {}, pairWords: {}, tracedPairs: [], gym: { sequenceN: 4 }, attempts: [] };
+  return { version: 1, lessons, quizStats: {}, pairWords: {}, tracedPairs: [], gym: { sequenceN: 4 }, attempts: [], resume: null, fileMode: false };
 }
 
 // Accetta solo dati versione 1 con la struttura delle lezioni; i campi mancanti prendono il valore predefinito.
@@ -25,6 +25,11 @@ function parse(text) {
   if (data.pairWords && typeof data.pairWords === 'object') base.pairWords = data.pairWords;
   if (Array.isArray(data.tracedPairs)) base.tracedPairs = data.tracedPairs;
   if (data.gym && Number.isInteger(data.gym.sequenceN)) base.gym.sequenceN = data.gym.sequenceN;
+  const r = data.resume;
+  if (r && typeof r === 'object' && typeof r.hash === 'string' && /^#\/[a-z0-9/]*$/.test(r.hash)) {
+    base.resume = { hash: r.hash, section: Number.isInteger(r.section) ? r.section : 0, title: typeof r.title === 'string' ? r.title.slice(0, 120) : '' };
+  }
+  base.fileMode = data.fileMode === true;
   if (Array.isArray(data.attempts)) base.attempts = data.attempts.filter((a) => a && typeof a === 'object' && typeof a.success === 'boolean');
   return base;
 }

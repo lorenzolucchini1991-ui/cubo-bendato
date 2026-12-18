@@ -8,7 +8,7 @@ import { EXERCISES } from '../exercises/index.js';
 import { renderNet, renderIso } from '../cubeview.js';
 import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
 import { letterLabels } from '../../core/speffz.js';
-import { setupExample, twistSteps, fullExample, algChanges } from '../../core/examples.js';
+import { setupExample, twistSteps, flipSteps, fullExample, algChanges } from '../../core/examples.js';
 import { pairUp } from '../../core/guided.js';
 import { wordFor } from '../../core/memory.js';
 
@@ -89,11 +89,14 @@ export function render(root, app, nStr) {
     h('p', { class: 'lead' }, lesson.intro),
   );
 
-  for (const s of lesson.sections) {
-    const card = h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
+  const sectionCards = [];
+  lesson.sections.forEach((s, si) => {
+    const card = h('section', { class: 'card', 'data-section': String(si) }, h('h2', { style: 'margin-top:0' }, s.title), h('p', {}, s.text));
+    sectionCards.push([card, s.title]);
     if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
     if (s.widget?.startsWith('setupExample:')) { const [, kind, l] = s.widget.split(':'); mountStepper(card, setupExample(kind, l)); }
     if (s.widget === 'twistExample') mountStepper(card, twistSteps());
+    if (s.widget === 'flipExample') mountStepper(card, flipSteps());
     if (s.widget === 'fullExample') mountStepper(card, fullExampleSteps(app.progress));
     if (s.widget?.startsWith('letterMap:')) card.append(letterMap(s.widget.split(':')[1]));
     if (s.alg) {
@@ -106,7 +109,8 @@ export function render(root, app, nStr) {
       mountPlayer(card, before, s.alg, { view: s.view === 'below' ? 'below' : 'iso' });
     }
     root.append(card);
-  }
+  });
+  trackResume(app, n, sectionCards);
 
   if (lesson.scrambleForDeclarations) {
     const box = h('div', { class: 'scramble' });
@@ -159,4 +163,21 @@ export function render(root, app, nStr) {
     }
   };
   drawPass(); app.onChange(drawPass);
+}
+
+// Ricorda la sezione che stai leggendo, così alla prossima visita puoi riprendere da lì.
+function trackResume(app, n, sectionCards) {
+  const hash = `#/lezione/${n}`;
+  app.remember({ hash, section: 0, title: sectionCards[0]?.[1] ?? '' });
+  const want = app.takePendingSection?.(hash);
+  if (want != null && sectionCards[want]) setTimeout(() => sectionCards[want][0].scrollIntoView({ block: 'start' }), 60);
+  if (typeof IntersectionObserver !== 'function') return;
+  const obs = new IntersectionObserver((entries) => {
+    if (!document.contains(sectionCards[0]?.[0])) { obs.disconnect(); return; }
+    const seen = entries.filter((e) => e.isIntersecting).map((e) => Number(e.target.dataset.section));
+    if (!seen.length) return;
+    const si = Math.min(...seen);
+    app.remember({ hash, section: si, title: sectionCards[si][1] });
+  }, { rootMargin: '0px 0px -60% 0px' });
+  sectionCards.forEach(([card]) => obs.observe(card));
 }

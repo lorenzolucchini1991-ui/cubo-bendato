@@ -114,8 +114,12 @@ table.diary { width: 100%; border-collapse: collapse; } table.diary td, table.di
 .seq-list li.bad { color: #7d2318; font-weight: 600; }
 
 .next-step { border: 2px solid var(--accent); }
-.next-step h2 { margin: .2rem 0 .4rem; }
-.next-step .eyebrow { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.next-step h2, .resume-card h2 { margin: .2rem 0 .6rem; }
+.next-step .eyebrow, .resume-card .eyebrow { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
 .next-step .meta { color: #555; font-size: .9rem; margin: .3rem 0; }
 .next-step .alt { margin: .8rem 0 0; font-size: .9rem; }
 a.btn { text-decoration: none; display: inline-block; }
+.savebar { max-width: 860px; margin: .75rem auto 0; padding: .6rem 1rem; border-radius: 10px; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.savebar.warn { background: #fff4e0; border: 1px solid #f0c987; }
+.savebar.ok { background: #e9f7ee; border: 1px solid #9fd6b1; color: #1b6b3a; }
+.savebar button { margin: 0; }

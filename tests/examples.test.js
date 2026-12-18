@@ -50,3 +50,15 @@ test('algChanges marks exactly the stickers an algorithm moves', () => {
   assert.ok(algChanges(T_PERM).length > 0);
   for (const a of [T_PERM, Y_PERM, PARITY_ALG]) for (const i of algChanges(a)) assert.notEqual(applyAlg(solved(), a)[i], solved()[i]);
 });
+
+test('flipped-edge example: two edges flipped in place, letters C I solve them', async () => {
+  const { FLIP_STATE, flipSteps } = await import('../src/core/examples.js');
+  const { referenceMemo } = await import('../src/core/op.js');
+  const { solved } = await import('../src/core/cube.js');
+  const S = solved();
+  const changed = [...FLIP_STATE].map((x, i) => (x !== S[i] ? i : -1)).filter((i) => i >= 0);
+  assert.equal(changed.length, 4, 'solo due spigoli, girati');
+  assert.deepEqual(referenceMemo(FLIP_STATE).edges, ['C', 'I']);
+  const steps = flipSteps();
+  assert.equal(steps.at(-1).state, S);
+});

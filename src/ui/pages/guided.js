@@ -18,7 +18,7 @@ export function render(root, app, levelStr) {
   const ctx = lessonContext(app, null);
   const storage = store();
   let trial = storage ? loadTrial(storage) : null;
-  const persist = () => { if (storage) saveTrial(storage, trial); };
+  const persist = () => { if (storage) saveTrial(storage, trial); app.touch?.(); };
 
   function chooser(suggested) {
     root.replaceChildren(h('h1', {}, 'Prova guidata'),

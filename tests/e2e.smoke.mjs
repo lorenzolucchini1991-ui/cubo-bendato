@@ -2,6 +2,8 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = new URL('..', import.meta.url).pathname;
@@ -270,6 +272,42 @@ try {
   await ex.close();
 
   assert.deepEqual(errors, []);
+  // Salvataggio su file e "riprendi da dove eri" (browser che cancella tutto alla chiusura).
+  const c1 = await browser.newContext({ acceptDownloads: true });
+  const s1 = await c1.newPage();
+  await s1.goto(URL_ + '#/');
+  await s1.getByRole('region', { name: 'Il tuo salvataggio' }).waitFor();
+  for (const n of [1, 2, 3]) {
+    await s1.goto(URL_ + `#/lezione/${n}`);
+    await s1.getByRole('button', { name: 'Sblocca comunque la prossima lezione' }).click();
+  }
+  await s1.goto(URL_ + '#/lezione/4');
+  await s1.getByRole('heading', { name: 'Spigoli al loro posto ma girati' }).scrollIntoViewIfNeeded();
+  await s1.getByRole('heading', { name: 'Spigoli al loro posto ma girati' }).locator('xpath=..').getByRole('button', { name: /Avanti/ }).first().click();
+  await s1.waitForTimeout(300);
+  const [dl] = await Promise.all([s1.waitForEvent('download'), s1.evaluate(() => import('./src/main.js').then((m) => m.app.saveToFile()))]);
+  assert.match(dl.suggestedFilename(), /^cubo-bendato-progressi-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  const saved = join(tmpdir(), `cubo-e2e-${Date.now()}.json`);
+  await dl.saveAs(saved);
+  await s1.goto(URL_ + '#/');
+  await s1.locator('.savebar.ok').waitFor();
+  await c1.close();
+  const c2 = await browser.newContext();
+  const s2 = await c2.newPage();
+  await s2.goto(URL_ + '#/');
+  await s2.locator('input[type=file][aria-label="File dei progressi"]').setInputFiles(saved);
+  const resume = s2.getByRole('region', { name: 'Riprendi da dove eri' });
+  await resume.waitFor();
+  assert.match(await resume.innerText(), /Lezione 4/);
+  assert.match(await resume.innerText(), /girati|Esempio|ciclo|Ricorda/);
+  await resume.getByRole('button', { name: 'Riprendi da qui' }).click();
+  await s2.getByRole('heading', { name: /Lezione 4/ }).waitFor();
+  await s2.waitForFunction(() => window.scrollY > 300, null, { timeout: 5000 });
+  await s2.goto(URL_ + '#/lezione/2');
+  await s2.getByRole('heading', { name: /Lezione 2/ }).waitFor();
+  await s2.locator('.savebar.warn').waitFor();
+  await c2.close();
+
   console.log('e2e: tutto ok');
 } finally {
   await browser.close();
