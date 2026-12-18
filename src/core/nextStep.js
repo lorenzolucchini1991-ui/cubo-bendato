@@ -21,7 +21,7 @@ const PARTS = {
     text: 'Parti dal primo pezzetto (R U R\' U\'), poi aggiungi gli altri. Sul cubo risolto falla due volte: se torna risolto, è giusta. Segna ogni esecuzione corretta.' },
   { key: 'yperm', target: 5, cube: true, minutes: 10, what: 'esecuzioni',
     title: 'Impara la Y-perm',
-    text: 'Come per la T-perm: un pezzetto alla volta, piano, dicendo le mosse a voce. Fatta due volte sul cubo risolto, lo riporta risolto.' }],
+    text: 'In 4 pezzetti (li trovi nella lezione 2): F R U\' R\' U\' · R U R\' F\' · R U R\' U\' · R\' F R F\'. Uno alla volta, piano, dicendo le mosse a voce. Fatta due volte sul cubo risolto, lo riporta risolto.' }],
   3: [{ key: 'quizBest', target: 22, cube: false, minutes: 5, what: 'risposte giuste (il tuo record su 24)',
     title: 'Le lettere degli spigoli',
     text: 'Fai il quiz una faccia alla volta, con la mappa accesa se ti serve. Quando ti senti sicuro, prova "Tutte (24 domande)".' }],

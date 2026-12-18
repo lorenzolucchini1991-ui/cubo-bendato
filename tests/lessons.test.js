@@ -1,3 +1,4 @@
+import { Y_PERM } from '../src/core/op.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LESSONS } from '../src/content/lessons.js';
@@ -74,7 +75,11 @@ test('lessons 4 and 5 show drawn setup examples; 5 the twisted corner; 8 the ful
 
 test('lesson 2 gives chunks for both T-perm and Y-perm', () => {
   const tip = LESSONS[1].sections.find((x) => x.title === 'Un consiglio').text;
-  assert.ok(tip.includes("R U R' U'") && tip.includes("F R U' R' U' R U R' F'"));
+  assert.ok(tip.includes("R U R' U'"));
+  const y = LESSONS[1].sections.find((x) => x.title === 'La Y-perm in 4 pezzetti').text;
+  const pieces = ["F R U' R' U'", "R U R' F'", "R U R' U'", "R' F R F'"];
+  for (const p of pieces) assert.ok(y.includes(p), p);
+  assert.equal(pieces.join(' '), Y_PERM, 'i 4 pezzetti in fila sono la Y-perm');
 });
 
 test('lessons 3 and 5 open with the letter map', () => {

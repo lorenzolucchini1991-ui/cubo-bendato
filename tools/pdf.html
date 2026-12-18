@@ -239,7 +239,7 @@ page(el('h2', {}, '5. T-perm e Y-perm'),
   el('p', {}, 'Sono gli unici due algoritmi che servono per tutto il metodo, più la parità. Tieni il cubo con il bianco sopra e il verde davanti.'),
   algBox('T-perm: per gli spigoli', T_PERM, ["R U R' U'", "R' F R2 U' R'", "U' R U R' F'"], 'Scambia lo spigolo sopra a destra (il buffer, B) con quello sopra a sinistra (D).',
     ['Lo spigolo sopra a destra e quello sopra a sinistra si sono <b>scambiati</b>.', 'Anche i <b>due angoli sopra a destra</b> (davanti e dietro) si sono scambiati: è previsto.', 'Tutto il resto, comprese le facce sotto e il secondo strato, è <b>immobile</b>.']),
-  algBox('Y-perm: per gli angoli', Y_PERM, ["F R U' R' U' R U R' F'", "R U R' U' R' F R F'"], 'Scambia l\'angolo sopra dietro a sinistra (il buffer, A) con quello sopra davanti a destra (C).',
+  algBox('Y-perm: per gli angoli', Y_PERM, ["F R U' R' U'", "R U R' F'", "R U R' U'", "R' F R F'"], 'Scambia l\'angolo sopra dietro a sinistra (il buffer, A) con quello sopra davanti a destra (C). Per ricordare i pezzetti: 1 "apri" (parte con F), 2 "chiudi" (finisce con F\'), 3 la mossa che conosci dal punto 7b, 4 la "martellata". Impara 1, poi 1+2, poi 1+2+3, infine tutto.',
     ['I due angoli <b>in diagonale</b> (dietro a sinistra e davanti a destra) si sono scambiati.', 'Anche <b>due spigoli sopra</b> (a sinistra e dietro) si sono scambiati: è previsto.', 'Gli altri due angoli sopra e tutto il resto sono <b>immobili</b>.']));
 
 page(el('h2', {}, '6. La parità'),
