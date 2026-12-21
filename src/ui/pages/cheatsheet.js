@@ -9,7 +9,7 @@ import { letterMap } from './lesson.js';
 function orientations() {
   return h('div', { class: 'before-after' },
     h('figure', {}, renderIso(applyAlg(solved(), 'z2'), { size: 20 }), h('figcaption', {}, 'Metodo a strati: giallo sopra')),
-    h('figure', {}, renderIso(solved(), { size: 20 }), h('figcaption', {}, 'Metodo bendato: bianco sopra, verde davanti')));
+    h('figure', {}, renderIso(solved(), { size: 20 }), h('figcaption', {}, 'Metodo bendato: bianco sopra, arancione davanti')));
 }
 
 function algRow({ name, alg, note, start }) {

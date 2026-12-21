@@ -15,7 +15,7 @@ export function mount(container, ctx, { kind }) {
   const modeRow = h('div', { class: 'row' });
   const stage = h('div');
   container.append(h('h2', { style: 'margin-top:0' }, TITLES[kind]),
-    h('p', { class: 'gentle' }, 'Tieni il cubo con il bianco sopra e il verde davanti. Scrivi le lettere nell\'ordine in cui le trovi; spazi e virgole non contano.'),
+    h('p', { class: 'gentle' }, 'Tieni il cubo con il bianco sopra e l\'arancione davanti. Scrivi le lettere nell\'ordine in cui le trovi; spazi e virgole non contano.'),
     modeRow, stage);
 
   const state = () => applyAlg(solved(), flow.scramble);
@@ -32,7 +32,7 @@ export function mount(container, ctx, { kind }) {
       stage.replaceChildren(h('p', {}, 'Parti dal cubo risolto ed esegui:'), h('div', { class: 'scramble' }, flow.scramble),
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', onclick: () => { flow.scrambled(); draw(); } }, 'Ho mescolato')));
     } else if (flow.step === 'confirmNet') {
-      stage.replaceChildren(h('p', {}, h('b', {}, 'Il tuo cubo è così?'), ' (le facce sono aperte come una croce: sopra il bianco, al centro il verde)'), renderNet(s, { size: 24 }),
+      stage.replaceChildren(h('p', {}, h('b', {}, 'Il tuo cubo è così?'), ' (le facce sono aperte come una croce: sopra il bianco, al centro l\'arancione)'), renderNet(s, { size: 24 }),
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'primary', onclick: () => { flow.confirm(true); draw(); } }, 'Sì'),
           h('button', { type: 'button', onclick: () => { flow.confirm(false); draw(); } }, 'No, risolvo e rimescolo')));

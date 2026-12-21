@@ -28,7 +28,7 @@ export function mount(c, ctx, api) {
   if (sub === 0) {
     const st = traceStatus(t, kind);
     c.append(h('h2', { style: 'margin-top:0' }, `Le lettere degli ${NAME[kind]}`),
-      h('p', {}, `Ora troviamo le lettere degli ${NAME[kind]}. Il cubo non si muove: lo guardi e basta, sempre con il bianco sopra e il verde davanti.`),
+      h('p', {}, `Ora troviamo le lettere degli ${NAME[kind]}. Il cubo non si muove: lo guardi e basta, sempre con il bianco sopra e l'arancione davanti.`),
       h('ol', {},
         h('li', {}, `Si parte dal buffer: ${kind === 'edges' ? 'lo spigolo sopra, a destra del centro della faccia bianca (lettera B)' : 'l\'angolo sopra, in basso a destra della faccia bianca, cioè sopra davanti a destra (lettera C)'}.`),
         h('li', {}, 'Guardi l\'adesivo che c\'è lì e ti chiedi: sul cubo risolto, in quale posto va questo adesivo? La lettera di quel posto è la prima lettera.'),

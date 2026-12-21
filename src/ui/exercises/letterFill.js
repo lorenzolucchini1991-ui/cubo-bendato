@@ -8,7 +8,7 @@ import { record } from '../../core/repetition.js';
 
 const POS = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] };
 const BASE = { U: 0, R: 9, F: 18, D: 27, L: 36, B: 45 };
-const GROUPS = [['Bianca, sopra', 0], ['Arancione, sinistra', 4], ['Verde, davanti', 8], ['Rossa, destra', 12], ['Blu, dietro', 16], ['Gialla, sotto', 20]];
+const GROUPS = [['Bianca, sopra', 0], ['Blu, sinistra', 4], ['Arancione, davanti', 8], ['Verde, destra', 12], ['Rossa, dietro', 16], ['Gialla, sotto', 20]];
 
 export function mount(container, ctx, { kind }) {
   const name = kind === 'edges' ? 'spigoli' : 'angoli';
@@ -21,7 +21,7 @@ export function mount(container, ctx, { kind }) {
   const board = h('div');
   const result = h('div');
   container.append(h('h2', { style: 'margin-top:0' }, `Il cubo vuoto: scrivi le lettere degli ${name}`),
-    h('p', { class: 'gentle' }, 'Tieni a mente il cubo con il bianco sopra e il verde davanti. Scrivi in ogni casella bianca la lettera di quell\'adesivo, poi premi "Controlla". Inizia da una faccia sola; quando ti senti sicuro prova "Tutte".'),
+    h('p', { class: 'gentle' }, 'Tieni a mente il cubo con il bianco sopra e l\'arancione davanti. Scrivi in ogni casella bianca la lettera di quell\'adesivo, poi premi "Controlla". Inizia da una faccia sola; quando ti senti sicuro prova "Tutte".'),
     tabs, board, result);
 
   function drawTabs() {

@@ -51,7 +51,7 @@ function fullExampleSteps(progress) {
   const words = (letters) => pairUp(letters).map((p) => (p.length === 2 ? `${p} = ${wordFor(progress, p)}` : `${p} (lettera sola)`)).join(' · ');
   const el = ex.edges.map((r) => r.letter), cl = ex.corners.map((r) => r.letter);
   return [
-    { state: ex.state, text: `Parti dal cubo risolto (bianco sopra, verde davanti) ed esegui la mescolata qui sopra. Il tuo cubo deve diventare così. Se è diverso, risolvilo e rifai la mescolata con calma.`, extra: h('p', {}, h('span', { class: 'alg' }, ex.scramble)) },
+    { state: ex.state, text: `Parti dal cubo risolto (bianco sopra, arancione davanti) ed esegui la mescolata qui sopra. Il tuo cubo deve diventare così. Se è diverso, risolvilo e rifai la mescolata con calma.`, extra: h('p', {}, h('span', { class: 'alg' }, ex.scramble)) },
     { text: 'Prima di iniziare, una cosa importante. Durante la tracciatura il tuo cubo NON si muove: segui gli adesivi solo con gli occhi. Nei disegni che seguono, invece, il cubo cambia a ogni lettera, come se le lettere precedenti fossero già state risolte: così il pezzo da guardare è sempre nel buffer. Sul cubo vero, "il pezzo nel buffer" è quello che si trova nel posto dell\'ultima lettera che hai scritto.' },
     ...ex.edges.map((r, i) => ({ state: r.state, highlight: r.highlight, text: `Spigoli, lettera ${i + 1}: ${r.text} Scrivi ${r.letter}.${r.brk ? ' (Questa lettera conta per la parità come tutte le altre.)' : ''}` })),
     { text: `Lettere degli spigoli: ${el.join(' ')}. Sono ${el.length}: ${el.length % 2 ? 'dispari, quindi servirà la parità' : 'pari, niente parità'}. A coppie, con le tue parole: ${words(el)}. Ora collegale in una storia buffa.` },
@@ -117,7 +117,7 @@ export function render(root, app, nStr) {
     const roll = () => { box.textContent = randomScramble(); };
     roll();
     root.append(h('section', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Una mescolata per te'),
-      h('p', {}, 'Parti dal cubo risolto, con il bianco sopra e il verde davanti, ed esegui queste mosse.'), box,
+      h('p', {}, 'Parti dal cubo risolto, con il bianco sopra e l\'arancione davanti, ed esegui queste mosse.'), box,
       h('div', { class: 'row' }, h('button', { type: 'button', onclick: roll }, 'Nuova mescolata'))));
   }
 

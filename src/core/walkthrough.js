@@ -22,6 +22,6 @@ export function walkthroughSteps(state) {
     });
     state = applyAlg(state, edgeSwapAlg(letter));
   });
-  steps.push({ state, letter: null, highlight: [EDGE_LETTERS.B], text: `Il buffer ha di nuovo il suo pezzo (bianco-rosso) e tutti gli spigoli sono a posto. La memoria di questa mescolata era: ${memo.join(' ')}. Due coppie: ${memo.slice(0, 2).join('')} e ${memo.slice(2, 4).join('')}.` });
+  steps.push({ state, letter: null, highlight: [EDGE_LETTERS.B], text: `Il buffer ha di nuovo il suo pezzo (bianco-verde) e tutti gli spigoli sono a posto. La memoria di questa mescolata era: ${memo.join(' ')}. Due coppie: ${memo.slice(0, 2).join('')} e ${memo.slice(2, 4).join('')}.` });
   return steps;
 }

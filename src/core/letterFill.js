@@ -16,7 +16,7 @@ export function checkFill(kind, answers) {
   return out;
 }
 
-const FACE_NAMES = ['bianca', 'arancione', 'verde', 'rossa', 'blu', 'gialla'];
+const FACE_NAMES = ['bianca', 'blu', 'arancione', 'verde', 'rossa', 'gialla'];
 const EDGE_SPOTS = ['sopra il centro', 'a destra del centro', 'sotto il centro', 'a sinistra del centro'];
 const CORNER_SPOTS = ['angolo in alto a sinistra', 'angolo in alto a destra', 'angolo in basso a destra', 'angolo in basso a sinistra'];
 

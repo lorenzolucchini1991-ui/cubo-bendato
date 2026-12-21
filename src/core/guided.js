@@ -5,8 +5,8 @@ import { referenceMemo, PARITY_ALG, EDGE_SETUPS, CORNER_SETUPS, swapAlg, targetL
 import { EDGE_LETTERS, CORNER_LETTERS, edgePieceOf, cornerPieceOf } from './speffz.js';
 import { placeOf } from './letterFill.js';
 
-export const COLOR_NAMES = { U: 'bianco', F: 'verde', R: 'rosso', B: 'blu', L: 'arancione', D: 'giallo' };
-const FACE_NAMES = { U: 'bianca', F: 'verde', R: 'rossa', B: 'blu', L: 'arancione', D: 'gialla' };
+export const COLOR_NAMES = { U: 'bianco', F: 'arancione', R: 'verde', B: 'rosso', L: 'blu', D: 'giallo' };
+const FACE_NAMES = { U: 'bianca', F: 'arancione', R: 'verde', B: 'rossa', L: 'blu', D: 'gialla' };
 
 export const LEVELS = {
   1: { kinds: ['edges'], words: true, after: 4, title: 'Solo spigoli', what: 'Trovi le lettere degli spigoli, crei le parole e risolvi gli spigoli con la J-perm.' },

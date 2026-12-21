@@ -25,7 +25,7 @@ test('checkFill marks each answer right or wrong, ignoring case and spaces', () 
 test('placeOf describes where a letter is, in words', async () => {
   const { placeOf } = await import('../src/core/letterFill.js');
   assert.equal(placeOf('edges', 'D'), 'faccia bianca, a sinistra del centro');
-  assert.equal(placeOf('edges', 'I'), 'faccia verde, sopra il centro');
+  assert.equal(placeOf('edges', 'I'), 'faccia arancione, sopra il centro');
   assert.equal(placeOf('corners', 'C'), 'faccia bianca, angolo in basso a destra');
   assert.equal(placeOf('corners', 'X'), 'faccia gialla, angolo in basso a sinistra');
 });

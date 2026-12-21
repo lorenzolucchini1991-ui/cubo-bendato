@@ -15,7 +15,7 @@ export function mount(c, ctx, api) {
 
   if (step === 0) {
     c.append(h('h2', { style: 'margin-top:0' }, 'Passo 1 · Prendi il cubo'),
-      h('p', {}, 'Parti dal cubo risolto. Tienilo con il bianco sopra e il verde davanti, come nel disegno: il rosso è a destra.'),
+      h('p', {}, 'Parti dal cubo risolto. Tienilo con il bianco sopra e l\'arancione davanti, come nel disegno: il verde è a destra.'),
       h('div', { class: 'guided-figure' }, renderIso(solved(), { size: 24 })),
       h('p', {}, `Ora eseguiamo la mescolata: ${chunks.length} gruppi di poche mosse. Fai un gruppo alla volta e premi "Fatto". Non girare il cubo tra un gruppo e l'altro.`),
       navRow(api, { back: false, next: 'Ho il cubo in mano ▶' }));
@@ -34,7 +34,7 @@ export function mount(c, ctx, api) {
 
   const help = h('div');
   c.append(h('h2', { style: 'margin-top:0' }, 'Controlla il tuo cubo'),
-    h('p', {}, 'Il tuo cubo ora deve essere così (il cubo aperto: al centro il verde, sopra il bianco). Confronta almeno la faccia verde e quella bianca.'),
+    h('p', {}, 'Il tuo cubo ora deve essere così (il cubo aperto: al centro l\'arancione, sopra il bianco). Confronta almeno la faccia arancione e quella bianca.'),
     h('div', { class: 'guided-figure' }, renderNet(trialState(t), { size: 26 })),
     navRow(api, {
       next: 'È uguale, andiamo avanti ▶',

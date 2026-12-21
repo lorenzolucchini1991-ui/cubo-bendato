@@ -10,7 +10,7 @@ export const CHEATSHEET = [
     widget: 'orientations',
     items: [
       'Metodo a strati (lezione 1): giallo sopra, bianco sotto. La faccia bianca è già fatta e resta sotto; lavori sull\'ultimo strato, quello giallo.',
-      'Metodo bendato (dalla lezione 2 in poi): bianco sopra, verde davanti. Quindi rosso a destra, arancione a sinistra, blu dietro, giallo sotto.',
+      'Metodo bendato (dalla lezione 2 in poi): bianco sopra, arancione davanti. Quindi verde a destra, blu a sinistra, rosso dietro, giallo sotto.',
       'Nel bendato non girare mai il cubo: le lettere sono legate a questa posizione. Se lo giri, cambiano tutte.',
     ],
   },
@@ -41,7 +41,7 @@ export const CHEATSHEET = [
       'Se nel buffer torna il suo stesso pezzo ma restano pezzi da sistemare, scegli un pezzo non risolto e continua da lì (spezzare il ciclo).',
     ],
   },
-  { title: 'Le lettere degli spigoli', widget: 'letterMap:edges', items: ['Su ogni faccia: sopra, destra, sotto, sinistra.', 'Facce in ordine: bianca A–D, arancione E–H, verde I–L, rossa M–P, blu Q–T, gialla U–X.'] },
+  { title: 'Le lettere degli spigoli', widget: 'letterMap:edges', items: ['Su ogni faccia: sopra, destra, sotto, sinistra.', 'Facce in ordine: bianca A–D, blu E–H, arancione I–L, verde M–P, rossa Q–T, gialla U–X.'] },
   { title: 'Le lettere degli angoli', widget: 'letterMap:corners', items: ['Su ogni faccia: si parte dall\'angolo in alto a sinistra e si gira in senso orario.', 'Stesso ordine delle facce degli spigoli.'] },
   {
     title: 'La procedura bendato',

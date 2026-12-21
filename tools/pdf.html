@@ -172,13 +172,13 @@ page(el('h2', {}, 'Le parole da sapere'),
 page(el('h2', {}, '1. Come tenere il cubo'),
   el('div', { class: 'row' },
     fig(renderIso(applyAlg(S0, 'z2'), { size: 30 }), 'Metodo a strati (lezione 1): giallo sopra, bianco sotto'),
-    fig(renderIso(S0, { size: 30 }), 'Metodo bendato (dalla lezione 2): bianco sopra, verde davanti')),
+    fig(renderIso(S0, { size: 30 }), 'Metodo bendato (dalla lezione 2): bianco sopra, arancione davanti, come nel video')),
   el('ul', {},
     li('Metodo a strati: prima costruisci la faccia bianca, poi capovolgi il cubo. Il bianco, già fatto, resta sotto; lavori sull\'ultimo strato, quello giallo, che vedi bene sopra.'),
-    li('Metodo bendato: bianco sopra, verde davanti. Quindi rosso a destra, arancione a sinistra, blu dietro, giallo sotto.'),
+    li('Metodo bendato: bianco sopra, arancione davanti, come nel video. Quindi verde a destra, blu a sinistra, rosso dietro, giallo sotto.'),
     li('<b>Nel bendato non girare mai il cubo:</b> le lettere sono legate a questa posizione. Se lo giri, cambiano tutte.')),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come metterlo in posizione, in 3 passi'),
-    el('ol', {}, li('Cerca il centro bianco e mettilo sopra.'), li('Gira il cubo su se stesso (senza capovolgerlo) finché il centro verde è davanti a te.'), li('Controlla: il centro rosso è a destra. Da qui non lo giri più.'))));
+    el('ol', {}, li('Cerca il centro bianco e mettilo sopra.'), li('Gira il cubo su se stesso (senza capovolgerlo) finché il centro arancione è davanti a te.'), li('Controlla: il centro verde è a destra. Da qui non lo giri più.'))));
 
 // ---------- 2 Mosse
 const MOVES = ['R', "R'", 'U', "U'", 'L', "L'", 'F', "F'", 'D', 'B', 'l', 'd'];
@@ -195,7 +195,7 @@ page(el('h2', {}, '2. Le mosse'),
     el('tr', {}, el('td', {}, 'Inversa'), el('td', {}, alg("R'")), el('td', {}, 'Un quarto di giro nel verso opposto. Si legge "R primo".')),
     el('tr', {}, el('td', {}, 'Doppia'), el('td', {}, alg('R2')), el('td', {}, 'Mezzo giro. Il verso non conta: arrivi nello stesso punto.')),
     el('tr', {}, el('td', {}, 'Larga (minuscola)'), el('td', {}, alg('l'), ' ', alg('d')), el('td', {}, 'Due strati insieme: la faccia più lo strato di mezzo, nello stesso verso della maiuscola. Servono solo in alcune preparazioni.'))),
-  el('p', {}, 'Ogni disegno mostra il cubo risolto (bianco sopra, verde davanti) e la freccia indica dove si muove la parte davanti:'),
+  el('p', {}, 'Ogni disegno mostra il cubo risolto (bianco sopra, arancione davanti) e la freccia indica dove si muove la parte davanti:'),
   el('div', { class: 'moves moves3' }, ...MOVES.map((m) => el('div', { class: 'mv' },
     fig(renderIso(S0, { size: 15, arrows: moveArrows(m) }), ''),
     el('div', {}, el('b', { class: 'mvname' }, m), el('p', {}, describeMove(m).replace(', un quarto di giro.', '.')))))));
@@ -236,7 +236,7 @@ const algBox = (title, a, chunks, text, checks) => el('div', { class: 'box' },
   el('p', {}, el('b', {}, 'Controllo dopo una volta: ')), el('ul', {}, ...checks.map(li)),
   el('p', { style: 'font-size:9.5pt;color:#555' }, 'Controllo dopo due volte: il cubo torna risolto. Da solo non basta: anche una sequenza sbagliata, a volte, torna risolta dopo due volte.'));
 page(el('h2', {}, '5. La J-perm, l\'unico algoritmo'),
-  el('p', {}, 'È l\'unico algoritmo di tutto il metodo: serve per gli spigoli, per gli angoli e per la parità. Tieni il cubo con il bianco sopra e il verde davanti.'),
+  el('p', {}, 'È l\'unico algoritmo di tutto il metodo: serve per gli spigoli, per gli angoli e per la parità. Tieni il cubo con il bianco sopra e l\'arancione davanti.'),
   algBox('J-perm', J_PERM, ["R U2 R' U'", "R U2 L' U", "R' U' L"], 'Per gli spigoli scambia il buffer B (sopra a destra) con il posto C (sopra davanti). Per gli angoli scambia il buffer C (sopra davanti a destra) con il posto B (sopra dietro a destra). Per ricordare i pezzetti: 1 apre con R U2, 2 è quello nuovo (con la L\' e la U), 3 chiude con la L. Impara 1, poi 1+2, infine tutto.',
     ['Lo spigolo sopra a destra e quello sopra davanti si sono <b>scambiati</b>.', 'Anche l\'angolo sopra davanti a destra e quello sopra dietro a destra si sono scambiati: è previsto, ed è così che si risolvono gli angoli.', 'Tutto il resto, comprese le facce sotto e il secondo strato, è <b>immobile</b>.']),
   warn('Attenzione alla U', 'Nel secondo pezzetto c\'è una <b>U</b> dopo la L\': <span class="alg">R U2 L\' U</span>. Se la salti, il cubo non torna risolto dopo due J-perm.'));
@@ -262,14 +262,14 @@ const mapPage = (title, intro, kind, tips) => page(el('h2', {}, title), el('p', 
   fig(renderNet(S0, { labels: letterLabels(kind), size: 40 }), '', 'net'),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Come leggerla'), el('ul', {}, ...tips.map(li))));
 mapPage('7. Le lettere degli spigoli', 'Ogni faccia ha 4 spigoli, quindi 4 lettere. In tutto 24 lettere, dalla A alla X.', 'edges', [
-  'Ordine delle facce: <b>bianca A–D, arancione E–H, verde I–L, rossa M–P, blu Q–T, gialla U–X</b>.',
+  'Ordine delle facce: <b>bianca A–D, blu E–H, arancione I–L, verde M–P, rossa Q–T, gialla U–X</b>.',
   'Su ogni faccia: <b>sopra, destra, sotto, sinistra</b> (come le lancette dell\'orologio, partendo da mezzogiorno).',
-  'Le facce laterali si guardano di fronte, con il bianco in alto. Il bianco si guarda dall\'alto con il verde verso di te; il giallo inclinando il cubo verso di te, con il verde in alto.',
-  'Ogni spigolo ha due lettere, una per colore. Esempio: lo spigolo bianco-verde è <b>C</b> sul bianco e <b>I</b> sul verde.',
+  'Le facce laterali si guardano di fronte, con il bianco in alto. Il bianco si guarda dall\'alto con l\'arancione verso di te; il giallo inclinando il cubo verso di te, con l\'arancione in alto.',
+  'Ogni spigolo ha due lettere, una per colore. Esempio: lo spigolo bianco-arancione è <b>C</b> sul bianco e <b>I</b> sull\'arancione.',
   'Impara una faccia al giorno: 4 lettere sono poche.']);
 mapPage('8. Le lettere degli angoli', 'Ogni faccia ha 4 angoli, quindi 4 lettere. Stesse lettere e stesso ordine delle facce degli spigoli.', 'corners', [
   'Su ogni faccia si parte dall\'angolo <b>in alto a sinistra</b> e si gira in senso orario: in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra.',
-  'Ogni angolo ha tre lettere, una per colore. Esempio: l\'angolo bianco-verde-rosso è <b>C</b> sul bianco, <b>J</b> sul verde e <b>M</b> sul rosso.',
+  'Ogni angolo ha tre lettere, una per colore. Esempio: l\'angolo bianco-arancione-verde è <b>C</b> sul bianco, <b>J</b> sull\'arancione e <b>M</b> sul verde.',
   'Gli angoli si imparano più in fretta: l\'ordine è lo stesso, cambia solo il punto di partenza.']);
 
 // ---------- 9 Cubo vuoto
@@ -332,11 +332,11 @@ page(el('h2', {}, '12. Tracciare gli spigoli'),
     li('Guarda lo spigolo nel buffer (sopra a destra). Prendi il suo <b>adesivo di sopra</b> (quello nella posizione B).'),
     li('Chiediti: in quale posto deve andare <b>quell\'adesivo</b>? Il colore ti dice la faccia, l\'altro colore ti dice dove. Scrivi la lettera di quel posto.'),
     li('Ora "fai finta" che il pezzo sia andato lì: guarda il pezzo che si trova <b>in quel posto</b>, prendi l\'adesivo che sta proprio nella posizione della lettera che hai scritto, e ripeti.'),
-    li('Continua finché arrivi a un adesivo che appartiene al buffer (bianco-rosso): il ciclo è finito.')),
+    li('Continua finché arrivi a un adesivo che appartiene al buffer (bianco-verde): il ciclo è finito.')),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Ciclo spezzato'),
     el('p', {}, html('span', {}, 'Se il ciclo finisce ma ci sono ancora spigoli fuori posto, scegli uno di quelli (uno qualsiasi), <b>scrivi la lettera di un suo adesivo</b> e ricomincia a seguire da lì. Alla fine tornerai a quel pezzo e scriverai la sua <b>altra</b> lettera. Esempio: spezzi con F, e il ciclo si chiude con L (F e L sono lo stesso spigolo).'))),
   el('div', { class: 'box tip' }, el('h3', { style: 'margin-top:0' }, 'Spigolo al suo posto ma girato'),
-    el('p', {}, html('span', {}, 'Se uno spigolo è nel posto giusto ma con i colori invertiti, non è risolto. Si sistema con un ciclo spezzato: scrivi le sue due lettere, una dopo l\'altra. Esempio: lo spigolo bianco-verde girato → <b>C I</b>.'))),
+    el('p', {}, html('span', {}, 'Se uno spigolo è nel posto giusto ma con i colori invertiti, non è risolto. Si sistema con un ciclo spezzato: scrivi le sue due lettere, una dopo l\'altra. Esempio: lo spigolo bianco-arancione girato → <b>C I</b>.'))),
   el('h3', {}, 'Un esempio breve: 4 spigoli fuori posto (lezione 4)'),
   el('div', { class: 'wt' }, ...wsteps.map((st) => el('div', { class: 'step' },
     el('div', {}, el('p', {}, st.text)),
@@ -352,11 +352,11 @@ page(el('h2', {}, '13. Tracciare gli angoli'),
     li('Guarda l\'angolo buffer (sopra, davanti a destra) e il suo adesivo di sopra.'),
     li('Trova il posto di quell\'adesivo sulla mappa degli angoli (sezione 8) e scrivi la lettera.'),
     li('Vai a quel posto: guarda il pezzo che c\'è, e prendi l\'adesivo che sta <b>esattamente</b> nella posizione della lettera appena scritta. Ripeti.'),
-    li('Quando torni a un adesivo del buffer (bianco-verde-rosso: C, J o M) il ciclo è finito. Se restano angoli fuori posto, spezza il ciclo come per gli spigoli.')),
+    li('Quando torni a un adesivo del buffer (bianco-arancione-verde: C, J o M) il ciclo è finito. Se restano angoli fuori posto, spezza il ciclo come per gli spigoli.')),
   el('div', { class: 'exbox' }, el('h3', {}, 'Esempio: un angolo al suo posto ma ruotato'),
     el('div', { class: 'two' },
       el('div', {},
-        el('p', {}, html('span', {}, 'Qui due angoli sono nel loro posto ma <b>ruotati</b>: il buffer e quello <b>sotto, dietro a destra</b> (rosso-blu-giallo). Un angolo non si può mai ruotare da solo: i pezzi ruotati sono sempre almeno due.')),
+        el('p', {}, html('span', {}, 'Qui due angoli sono nel loro posto ma <b>ruotati</b>: il buffer e quello <b>sotto, dietro a destra</b> (verde-rosso-giallo). Un angolo non si può mai ruotare da solo: i pezzi ruotati sono sempre almeno due.')),
         el('p', {}, html('span', {}, 'Il buffer contiene il suo pezzo (anche se ruotato), quindi non ti dà nessuna lettera: il ciclo è già finito. Lo spezzi scrivendo una lettera dell\'altro angolo ruotato: <b>O</b>.')),
         el('p', {}, html('span', {}, 'Ora "fai finta" che quel pezzo sia nel buffer: l\'adesivo nella posizione C sarebbe il <b>giallo</b>, che appartiene al posto <b>W</b>. Scrivi <b>W</b>. Dopo queste due lettere entrambi gli angoli sono girati giusti.')),
         el('p', {}, html('span', {}, 'Lettere: <span class="big-letters">O W</span>. Due lettere dello stesso pezzo: è il modo per ruotare un angolo al suo posto.'))),
@@ -386,7 +386,7 @@ let afterCorners = ST; for (const l of M.corners) afterCorners = applyAlg(afterC
 const edgeStart = M.parity ? applyAlg(afterCorners, PARITY_ALG) : afterCorners;
 const solveRow = (kind, setups) => (l, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('b', {}, `${l} (${kind})`)), el('td', {}, setups[l] ? html('span', {}, `<span class="alg">${setups[l]}</span> · J-perm · <span class="alg">${invertAlg(setups[l])}</span>`) : 'J-perm'));
 page(el('h2', {}, '14. Un cubo completo, dall\'inizio alla fine'),
-  el('p', {}, html('span', {}, `Prendi il cubo risolto (bianco sopra, verde davanti) ed esegui questa mescolata:`)),
+  el('p', {}, html('span', {}, `Prendi il cubo risolto (bianco sopra, arancione davanti) ed esegui questa mescolata:`)),
   el('p', {}, alg(SCR)),
   el('div', { class: 'two' },
     el('div', {}, el('p', {}, 'Il tuo cubo deve diventare così (cubo aperto). Se è diverso, risolvilo e rifai la mescolata con calma.'),
@@ -413,7 +413,7 @@ page(el('h3', { style: 'margin-top:0' }, 'Fase 2 · Tracciare gli spigoli (sullo
 // ---------- 15 Errori frequenti
 doc.append(el('section', { class: 'page errs' }, el('h2', {}, '15. Errori frequenti, e come evitarli'),
   ...[
-    ['Il cubo era girato', 'Hai mescolato o tracciato con un altro colore sopra o davanti. Prima di ogni cosa: bianco sopra, verde davanti, rosso a destra.'],
+    ['Il cubo era girato', 'Hai mescolato o tracciato con un altro colore sopra o davanti. Prima di ogni cosa: bianco sopra, arancione davanti, verde a destra.'],
     ['Preparazione al contrario sbagliata', 'Il contrario di <span class="alg">D L2</span> è <span class="alg">L2 D\'</span>: si invertono l\'ordine <b>e</b> il verso. Controlla sempre nella tabella della sezione 10.'],
     ['Adesivo sbagliato dello stesso pezzo', 'Negli spigoli leggi l\'adesivo nella posizione B (sopra), negli angoli quello nella posizione C (sopra). Mai "quello che si vede meglio".'],
     ['Lettera del buffer scritta', 'B, M (spigoli) e C, J, M (angoli) non si scrivono mai. Se ti capita, il ciclo è finito: spezzalo.'],
@@ -428,7 +428,7 @@ doc.append(el('section', { class: 'page errs' }, el('h2', {}, '15. Errori freque
 // ---------- 16 Procedura
 page(el('h2', {}, '16. La procedura bendato, dall\'inizio alla fine'),
   el('ol', { class: 'big' },
-    li('Mescola il cubo. Poi tienilo con il bianco sopra e il verde davanti, e non girarlo più.'),
+    li('Mescola il cubo. Poi tienilo con il bianco sopra e l\'arancione davanti, e non girarlo più.'),
     li('Traccia gli angoli (sezione 13), spezzando i cicli quando serve.'),
     li('Conta le lettere degli angoli: se sono dispari, ricordati la parità.'),
     li('Traccia gli spigoli (sezione 12) sullo stesso cubo mescolato.'),
@@ -451,7 +451,7 @@ page(el('h2', {}, '16. La procedura bendato, dall\'inizio alla fine'),
 // ---------- 17-18 Esercizi e soluzioni
 const EXS = ["R2 U F' D2 L B' U2 R' F", "L' D2 F U' R2 B D' L F2 U'", "U F2 R' D B2 L' U2 F' R D2 B U'"];
 page(el('h2', {}, '17. Esercizi di tracciamento su carta'),
-  el('p', {}, 'Per ogni esercizio: fai la mescolata sul cubo risolto (bianco sopra, verde davanti), controlla che sia uguale al disegno, poi scrivi le lettere. Se non hai il cubo, traccia guardando il disegno. Le soluzioni sono nella sezione 18: guardale solo alla fine.'),
+  el('p', {}, 'Per ogni esercizio: fai la mescolata sul cubo risolto (bianco sopra, arancione davanti), controlla che sia uguale al disegno, poi scrivi le lettere. Se non hai il cubo, traccia guardando il disegno. Le soluzioni sono nella sezione 18: guardale solo alla fine.'),
   ...EXS.map((sc, i) => el('div', { class: 'exbox' }, el('h3', {}, `Esercizio ${i + 1}`), el('p', {}, alg(sc)),
     el('div', { class: 'two' }, fig(renderNet(applyAlg(S0, sc), { size: 9 }), '', 'net-xs'),
       el('div', {}, el('p', {}, 'Angoli:'), el('div', { class: 'lines' }), el('p', {}, 'Parità?  ☐ sì   ☐ no'), el('p', {}, 'Spigoli:'), el('div', { class: 'lines' }))))));

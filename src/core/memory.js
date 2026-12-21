@@ -12,9 +12,9 @@ export function nextSequenceN(n, wrong) {
 
 export const pairsMet = (progress) => progress.tracedPairs;
 
-const FACE_NAME = { U: 'bianca', R: 'rossa', F: 'verde', D: 'gialla', L: 'arancione', B: 'blu' };
-const COLOR_SING = { U: 'bianco', R: 'rosso', F: 'verde', D: 'giallo', L: 'arancione', B: 'blu' };
-const COLOR_PLURAL = { U: 'bianchi', R: 'rossi', F: 'verdi', D: 'gialli', L: 'arancioni', B: 'blu' };
+const FACE_NAME = { U: 'bianca', R: 'verde', F: 'arancione', D: 'gialla', L: 'blu', B: 'rossa' };
+const COLOR_SING = { U: 'bianco', R: 'verde', F: 'arancione', D: 'giallo', L: 'blu', B: 'rosso' };
+const COLOR_PLURAL = { U: 'bianchi', R: 'verdi', F: 'arancioni', D: 'gialli', L: 'blu', B: 'rossi' };
 // La domanda della pausa: quanti quadratini di un colore su una faccia (la risposta cambia ogni volta).
 export function distractionQuestion(state, rng = Math.random) {
   const faces = 'URFDLB';

@@ -118,7 +118,7 @@ export function buildPrintables({ page, el, num = '' }) {
     'Piega le facce verso l\'interno (i colori restano fuori) e incolla le linguette sotto i bordi che toccano. Va bene anche lo scotch.',
   ];
   page(el('h2', {}, `${n}Da ritagliare: il cubo degli spigoli`),
-    steps(...how, 'Tienilo sempre con SOPRA il bianco e DAVANTI il verde. Indica un quadratino, di\' la lettera, controlla.'),
+    steps(...how, 'Tienilo sempre con SOPRA il bianco e DAVANTI l\'arancione. Indica un quadratino, di\' la lettera, controlla.'),
     foldNet('edges'));
   page(el('h2', {}, `${n}Da ritagliare: il cubo degli angoli`),
     steps(...how, 'È un cubo a parte: la A degli angoli e la A degli spigoli sono due adesivi diversi, su un cubo solo si confonderebbero.'),

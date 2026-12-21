@@ -85,9 +85,9 @@ test('lessons 3 and 5 open with the letter map', () => {
   assert.ok(LESSONS[4].sections.some((s) => s.widget === 'letterMap:corners'));
 });
 
-test('lessons explain how to hold the cube (yellow up for layers, white up/green front for blindfold)', () => {
+test('lessons explain how to hold the cube (yellow up for layers, white up/orange front for blindfold)', () => {
   assert.ok(LESSONS[0].sections.some((s) => /giallo sopra/i.test(s.text) && /bianco sotto/i.test(s.text)));
-  assert.ok(LESSONS[2].sections.some((s) => /bianco sopra/i.test(s.text) && /verde davanti/i.test(s.text)));
+  assert.ok(LESSONS[2].sections.some((s) => /bianco sopra/i.test(s.text) && /arancione davanti/i.test(s.text)));
 });
 
 test('lessons 3 and 5 offer the empty-cube letter exercise', () => {

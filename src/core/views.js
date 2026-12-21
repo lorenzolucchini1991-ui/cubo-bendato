@@ -15,7 +15,7 @@ export const viewState = (state, view) => (view === 'back' ? applyAlg(state, 'y2
 export const viewIndex = (idx, view) => (view === 'back' ? TO_BACK[idx] : idx);
 export const originalIndex = (j, view) => (view === 'back' ? BACK.charCodeAt(j) - 0x100 : j);
 export const VIEW_LABELS = {
-  front: 'Visto da davanti: bianco sopra, verde davanti.',
-  back: 'Visto da dietro: è come se girassi intorno al cubo. Il bianco resta sopra; davanti vedi il blu e a destra l\'arancione.',
-  below: 'Visto da sotto: è come se guardassi il cubo dal basso. Vedi il verde davanti, il rosso a destra e sotto il giallo.',
+  front: 'Visto da davanti: bianco sopra, arancione davanti.',
+  back: 'Visto da dietro: è come se girassi intorno al cubo. Il bianco resta sopra; davanti vedi il rosso e a destra il blu.',
+  below: 'Visto da sotto: è come se guardassi il cubo dal basso. Vedi l\'arancione davanti, il verde a destra e sotto il giallo.',
 };

@@ -1,7 +1,7 @@
 // Viste SVG del cubo: sviluppo piatto (6 facce) e vista isometrica (U, F, R).
-// Orientamento: bianco sopra, verde davanti.
+// Orientamento: bianco sopra, arancione davanti (come nel video del metodo).
 const NS = 'http://www.w3.org/2000/svg';
-export const COLORS = { U: '#ffffff', F: '#1fa34a', R: '#d7263d', B: '#1e5bd8', L: '#ff8c1a', D: '#ffd60a' };
+export const COLORS = { U: '#ffffff', F: '#ff8c1a', R: '#1fa34a', B: '#d7263d', L: '#1e5bd8', D: '#ffd60a' };
 const FACE_BASE = { U: 0, R: 9, F: 18, D: 27, L: 36, B: 45 };
 
 const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
