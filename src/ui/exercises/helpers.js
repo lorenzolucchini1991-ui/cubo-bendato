@@ -1,6 +1,6 @@
 // Logica pura degli esercizi (testabile senza browser).
 import { applyAlg, parseAlg, invertAlg } from '../../core/cube.js';
-import { T_PERM, Y_PERM, edgeSwapAlg, cornerSwapAlg, EDGE_BUFFER, CORNER_BUFFER } from '../../core/op.js';
+import { J_PERM, edgeSwapAlg, cornerSwapAlg, EDGE_BUFFER, CORNER_BUFFER } from '../../core/op.js';
 
 const LABELS = Array.from({ length: 54 }, (_, i) => String.fromCharCode(0x100 + i)).join('');
 
@@ -11,7 +11,7 @@ export function isValidSetup(letter, typed, kind) {
   if (buffer.includes(letter)) return false;
   let moves;
   try { moves = parseAlg(typed ?? ''); } catch { return false; }
-  const swap = kind === 'edges' ? T_PERM : Y_PERM;
+  const swap = J_PERM;
   const reference = applyAlg(LABELS, kind === 'edges' ? edgeSwapAlg(letter) : cornerSwapAlg(letter));
   const attempt = applyAlg(applyAlg(applyAlg(LABELS, moves), swap), moves.length ? invertAlg(moves) : []);
   return attempt === reference;

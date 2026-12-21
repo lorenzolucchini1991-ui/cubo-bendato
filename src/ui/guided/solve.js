@@ -5,8 +5,8 @@ import { renderIso } from '../cubeview.js';
 import { mountPlayer } from '../player.js';
 import { navRow } from '../pages/guided.js';
 
-const SPOT = { edges: 'nel posto di scambio (lo spigolo sopra a sinistra, lettera D)', corners: 'nel posto di scambio (l\'angolo sopra davanti a destra, lettera C)' };
-const ALG = { edges: 'T-perm', corners: 'Y-perm' };
+const SPOT = { edges: 'nel posto di scambio (lo spigolo sopra davanti, lettera C)', corners: 'nel posto di scambio (l\'angolo sopra dietro a destra, lettera B)' };
+const ALG = { edges: 'J-perm', corners: 'J-perm' };
 const NEXT_LESSON = { 1: 5, 2: 6, 3: 8 };
 
 export const lastStep = (trial) => (trial.phase === 'end' ? 0 : solveSteps(trial).length);
@@ -25,7 +25,7 @@ export function mount(c, ctx, api) {
       h('p', {}, 'Ora risolvi il cubo seguendo le tue lettere, una alla volta e nell\'ordine in cui le hai trovate. Per ogni lettera:'),
       h('ol', {},
         h('li', {}, 'la preparazione (se c\'è): poche mosse che portano il pezzo nel posto di scambio, senza toccare il buffer;'),
-        h('li', {}, 'l\'algoritmo: T-perm per gli spigoli, Y-perm per gli angoli;'),
+        h('li', {}, 'l\'algoritmo: sempre la J-perm;'),
         h('li', {}, 'la preparazione al contrario: rimette a posto quello che avevi spostato.')),
       h('p', {}, 'Dopo ogni lettera ti mostro come deve essere il cubo, così controlli subito.'),
       h('label', { class: 'row', for: 'hide-letters' }, hide, 'Voglio provare a ricordare le lettere da solo (le mostro solo se le chiedi)'),
@@ -40,7 +40,7 @@ export function mount(c, ctx, api) {
   const show = () => {
     content.replaceChildren();
     if (s.kind === 'parity') {
-      content.append(h('p', {}, 'Le lettere degli spigoli erano dispari, quindi adesso serve la parità. Sistema due angoli che le T-perm hanno lasciato scambiati, così gli angoli si risolvono esattamente come li hai tracciati.'),
+      content.append(h('p', {}, 'Le lettere degli angoli erano dispari, quindi adesso serve la parità: una J-perm in più, a vuoto. Rimette a posto i due spigoli sopra che le J-perm degli angoli hanno lasciato scambiati, così gli spigoli si risolvono esattamente come li hai tracciati.'),
         h('p', {}, h('span', { class: 'alg' }, s.alg)));
     } else if (s.setup) {
       content.append(h('ol', { class: 'solve-recipe' },

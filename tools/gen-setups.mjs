@@ -3,8 +3,7 @@
 import { solved, applyAlg } from '../src/core/cube.js';
 import { LETTERS, EDGE_LETTERS, CORNER_LETTERS } from '../src/core/speffz.js';
 
-const T = "R U R' U' R' F R2 U' R' U' R U R' F'";
-const Y = "F R U' R' U' R U R' F' R U R' U' R' F R F'";
+const J = "R U2 R' U' R U2 L' U R' U' L";
 const S0 = solved();
 
 // Mappa "da dove viene" ogni adesivo: etichettiamo ogni facelet con un carattere unico.
@@ -51,8 +50,8 @@ const edgeSet = new Set(Object.values(EDGE_LETTERS)); edgeSet.letters = EDGE_LET
 const cornerSet = new Set(Object.values(CORNER_LETTERS)); cornerSet.letters = CORNER_LETTERS;
 
 // Le mosse sono in ordine di preferenza (più naturali prima).
-const edges = search({ bufferSticker: EDGE_LETTERS.B, swapAlg: T, moves: withSuffixes(['L', 'D', 'l', 'd', 'M', 'E', 'S']), kindIndices: edgeSet });
-const corners = search({ bufferSticker: CORNER_LETTERS.A, swapAlg: Y, moves: withSuffixes(['R', 'D', 'F']), kindIndices: cornerSet });
+const edges = search({ bufferSticker: EDGE_LETTERS.B, swapAlg: J, moves: withSuffixes(['L', 'D', 'l', 'd', 'M', 'E']), kindIndices: edgeSet });
+const corners = search({ bufferSticker: CORNER_LETTERS.C, swapAlg: J, moves: withSuffixes(['D', 'L', 'B', 'F', 'R']), kindIndices: cornerSet });
 const fmt = (o) => '{\n' + LETTERS.filter((l) => l in o).map((l) => `  ${l}: ${JSON.stringify(o[l])},`).join('\n') + '\n}';
 console.log('export const EDGE_SETUPS = ' + fmt(edges) + ';\n');
 console.log('export const CORNER_SETUPS = ' + fmt(corners) + ';');

@@ -1,67 +1,70 @@
-// Motore Old Pochmann: preparazioni, scambi, tracciamento di riferimento e verifica per simulazione.
+// Motore del metodo con la sola J-perm (variante di Old Pochmann): preparazioni, scambi, tracciamento di riferimento e verifica per simulazione.
 import { solved, applyAlg, invertAlg } from './cube.js';
 import { LETTERS, EDGE_LETTERS, CORNER_LETTERS, EDGE_PIECES, CORNER_PIECES, edgePieceOf, cornerPieceOf } from './speffz.js';
 
-export const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'";
-export const Y_PERM = "F R U' R' U' R U R' F' R U R' U' R' F R F'";
-// Parità: scambia gli angoli UFR/UBR e gli spigoli UL/UB (Ra-perm modificata, con U' finale).
-export const PARITY_ALG = "R U' R' U' R U R D R' U' R D' R' U2 R' U'";
+// Unico algoritmo: la J-perm. Scambia lo spigolo sopra a destra (UR) con quello sopra davanti (UF)
+// e l'angolo sopra davanti a destra (UFR) con quello sopra dietro a destra (UBR).
+export const J_PERM = "R U2 R' U' R U2 L' U R' U' L";
+// Parità: se gli angoli sono un numero dispari, una J-perm "a vuoto" tra angoli e spigoli.
+export const PARITY_ALG = J_PERM;
 export const EDGE_BUFFER = ['B', 'M'];
-export const CORNER_BUFFER = ['A', 'E', 'R'];
+export const CORNER_BUFFER = ['C', 'J', 'M'];
+export const EDGE_TARGET = 'C';
+export const CORNER_TARGET = 'B';
 
 // Tabelle generate da tools/gen-setups.mjs (ricerca in ampiezza, verificate dai test).
 export const EDGE_SETUPS = {
-  A: "l2 D' L2",
-  C: "l2 D L2",
-  D: "",
-  E: "L d' L",
-  F: "d' L",
-  G: "L d L'",
-  H: "d L'",
-  I: "l D' L2",
-  J: "d2 L",
-  K: "l D L2",
-  L: "L'",
-  N: "d L",
-  O: "D l' D' L2",
-  P: "d' L'",
-  Q: "l' D L2",
-  R: "L",
-  S: "l' D' L2",
-  T: "d2 L'",
-  U: "D' L2",
-  V: "D2 L2",
-  W: "D L2",
-  X: "L2",
+  A: "l' D2 l'",
+  C: "",
+  D: "L2 D' l2",
+  E: "L2 D l'",
+  F: "L D l'",
+  G: "D l'",
+  H: "L' D l'",
+  I: "l D2 l2",
+  J: "d' L D l'",
+  K: "l'",
+  L: "L D' l2",
+  N: "d L' D' l2",
+  O: "D' l'",
+  P: "d' L D' l2",
+  Q: "l",
+  R: "L' D' l2",
+  S: "D2 l'",
+  T: "d L' D l'",
+  U: "D2 l2",
+  V: "D l2",
+  W: "l2",
+  X: "D' l2",
 };
 
 export const CORNER_SETUPS = {
-  B: "R D' F'",
-  C: "",
-  D: "F R' F'",
-  F: "F",
-  G: "D R",
-  H: "D2 F'",
-  I: "F2 R",
-  J: "F R",
-  K: "R",
-  L: "D F'",
-  M: "R' F'",
-  N: "R2 F'",
-  O: "R F'",
-  P: "F'",
-  Q: "R'",
-  S: "D2 R",
-  T: "D' F'",
-  U: "F2",
-  V: "D R2",
-  W: "R2",
-  X: "D F2",
+  A: "L' D' B",
+  B: "",
+  D: "L2 B2",
+  E: "B'",
+  F: "L' B'",
+  G: "D2 B",
+  H: "L B'",
+  I: "L D' B2",
+  K: "D B",
+  L: "L B2",
+  N: "B' D B2",
+  O: "B",
+  P: "D' L B2",
+  Q: "B L' B2",
+  R: "L' B2",
+  S: "D' B",
+  T: "D L B'",
+  U: "D' B2",
+  V: "D2 B2",
+  W: "D B2",
+  X: "B2",
 };
 
 const join = (...parts) => parts.filter(Boolean).join(' ');
-export const edgeSwapAlg = (l) => join(EDGE_SETUPS[l], T_PERM, EDGE_SETUPS[l] && invertAlg(EDGE_SETUPS[l]));
-export const cornerSwapAlg = (l) => join(CORNER_SETUPS[l], Y_PERM, CORNER_SETUPS[l] && invertAlg(CORNER_SETUPS[l]));
+export const edgeSwapAlg = (l) => join(EDGE_SETUPS[l], J_PERM, EDGE_SETUPS[l] && invertAlg(EDGE_SETUPS[l]));
+export const cornerSwapAlg = (l) => join(CORNER_SETUPS[l], J_PERM, CORNER_SETUPS[l] && invertAlg(CORNER_SETUPS[l]));
 
 export function normalizeLetters(text) {
   return [...String(text).toUpperCase()].filter((c) => c >= 'A' && c <= 'X');
@@ -105,11 +108,11 @@ function runPhase(state, kind, letters) {
   return { state, ok, firstWrong: ok ? null : firstWrong };
 }
 
+// Ordine di esecuzione: angoli, poi (se gli angoli sono dispari) una J-perm a vuoto, poi spigoli.
 export function checkMemo(state, edgeLetters, cornerLetters) {
-  const e = runPhase(state, KINDS.edges, edgeLetters);
-  const parity = edgeLetters.length % 2 === 1;
-  const afterParity = parity ? applyAlg(e.state, PARITY_ALG) : e.state;
-  const c = runPhase(afterParity, KINDS.corners, cornerLetters);
+  const c = runPhase(state, KINDS.corners, cornerLetters);
+  const parity = cornerLetters.length % 2 === 1;
+  const e = runPhase(parity ? applyAlg(c.state, PARITY_ALG) : c.state, KINDS.edges, edgeLetters);
   return { ok: e.ok && c.ok, edgesOk: e.ok, cornersOk: c.ok, parity, firstWrongEdge: e.firstWrong, firstWrongCorner: c.firstWrong };
 }
 
@@ -128,9 +131,9 @@ function tracePhase(state, kind, breakPreference) {
 }
 
 export function referenceMemo(state, { breakPreference = 'first' } = {}) {
-  const e = tracePhase(state, KINDS.edges, breakPreference);
-  const parity = e.letters.length % 2 === 1;
-  const c = tracePhase(parity ? applyAlg(e.state, PARITY_ALG) : e.state, KINDS.corners, breakPreference);
+  const c = tracePhase(state, KINDS.corners, breakPreference);
+  const parity = c.letters.length % 2 === 1;
+  const e = tracePhase(parity ? applyAlg(c.state, PARITY_ALG) : c.state, KINDS.edges, breakPreference);
   return { edges: e.letters, corners: c.letters, parity };
 }
 

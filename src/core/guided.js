@@ -9,15 +9,15 @@ export const COLOR_NAMES = { U: 'bianco', F: 'verde', R: 'rosso', B: 'blu', L: '
 const FACE_NAMES = { U: 'bianca', F: 'verde', R: 'rossa', B: 'blu', L: 'arancione', D: 'gialla' };
 
 export const LEVELS = {
-  1: { kinds: ['edges'], words: true, after: 4, title: 'Solo spigoli', what: 'Trovi le lettere degli spigoli, crei le parole e risolvi gli spigoli con la T-perm.' },
-  2: { kinds: ['corners'], words: true, after: 5, title: 'Solo angoli', what: 'Trovi le lettere degli angoli, crei le parole e risolvi gli angoli con la Y-perm.' },
-  3: { kinds: ['edges', 'corners'], words: true, after: 7, title: 'Cubo completo, con le parole', what: 'Spigoli, eventuale parità e angoli: la prova completa, come quando sarai bendato.' },
+  1: { kinds: ['edges'], words: true, after: 4, title: 'Solo spigoli', what: 'Trovi le lettere degli spigoli, crei le parole e risolvi gli spigoli con la J-perm.' },
+  2: { kinds: ['corners'], words: true, after: 5, title: 'Solo angoli', what: 'Trovi le lettere degli angoli, crei le parole e risolvi gli angoli con la J-perm.' },
+  3: { kinds: ['corners', 'edges'], words: true, after: 7, title: 'Cubo completo, con le parole', what: 'Angoli, eventuale parità e spigoli: la prova completa, come quando sarai bendato.' },
 };
 export const PHASES = ['prepare', 'letters', 'words', 'solve', 'end'];
 
 const K = {
-  edges: { map: EDGE_LETTERS, buffer: EDGE_BUFFER, pieceOf: edgePieceOf, setups: EDGE_SETUPS, alg: 'T-perm' },
-  corners: { map: CORNER_LETTERS, buffer: CORNER_BUFFER, pieceOf: cornerPieceOf, setups: CORNER_SETUPS, alg: 'Y-perm' },
+  edges: { map: EDGE_LETTERS, buffer: EDGE_BUFFER, pieceOf: edgePieceOf, setups: EDGE_SETUPS, alg: 'J-perm' },
+  corners: { map: CORNER_LETTERS, buffer: CORNER_BUFFER, pieceOf: cornerPieceOf, setups: CORNER_SETUPS, alg: 'J-perm' },
 };
 
 export function newTrial(level, rng = Math.random) {
@@ -91,7 +91,7 @@ export function pairUp(letters) {
   return out;
 }
 
-export const hasParityTrial = (trial) => trial.level === 3 && trial.letters.edges.length % 2 === 1;
+export const hasParityTrial = (trial) => trial.level === 3 && trial.letters.corners.length % 2 === 1;
 
 export function solveSteps(trial) {
   const steps = [];
@@ -107,7 +107,7 @@ export function solveSteps(trial) {
       const setup = K[kind].setups[l] ?? '';
       push(kind, l, swapAlg(kind, l), setup, setup ? `${setup} · ${K[kind].alg} · ${invertAlg(setup)}` : K[kind].alg);
     }
-    if (kind === 'edges' && hasParityTrial(trial)) push('parity', null, PARITY_ALG, '', 'Parità');
+    if (kind === 'corners' && hasParityTrial(trial)) push('parity', null, PARITY_ALG, '', 'Parità: J-perm a vuoto');
   }
   return steps;
 }

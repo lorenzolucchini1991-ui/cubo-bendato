@@ -1,4 +1,4 @@
-import { Y_PERM } from '../src/core/op.js';
+import { J_PERM } from '../src/core/op.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LESSONS } from '../src/content/lessons.js';
@@ -23,9 +23,9 @@ test('no lesson passes on fresh progress', () => {
   for (const l of LESSONS) assert.equal(l.pass.check(defaultProgress()), false, String(l.n));
 });
 
-test('lesson 2 passes after 5+5 declared executions', () => {
+test('lesson 2 passes after 5 declared J-perm executions', () => {
   const p = defaultProgress();
-  p.lessons[2].counters = { tperm: 5, yperm: 5 };
+  p.lessons[2].counters = { jperm: 5 };
   assert.ok(LESSONS[1].pass.check(p));
 });
 
@@ -73,13 +73,11 @@ test('lessons 4 and 5 show drawn setup examples; 5 the twisted corner; 8 the ful
   assert.match(LESSONS[5].sections.map((x) => x.text).join(' '), /cicli spezzati/);
 });
 
-test('lesson 2 gives chunks for both T-perm and Y-perm', () => {
-  const tip = LESSONS[1].sections.find((x) => x.title === 'Un consiglio').text;
-  assert.ok(tip.includes("R U R' U'"));
-  const y = LESSONS[1].sections.find((x) => x.title === 'La Y-perm in 4 pezzetti').text;
-  const pieces = ["F R U' R' U'", "R U R' F'", "R U R' U'", "R' F R F'"];
+test('lesson 2 gives the J-perm in 3 pieces', () => {
+  const y = LESSONS[1].sections.find((x) => x.title === 'La J-perm in 3 pezzetti').text;
+  const pieces = ["R U2 R' U'", "R U2 L' U", "R' U' L"];
   for (const p of pieces) assert.ok(y.includes(p), p);
-  assert.equal(pieces.join(' '), Y_PERM, 'i 4 pezzetti in fila sono la Y-perm');
+  assert.equal(pieces.join(' '), J_PERM, 'i 3 pezzetti in fila sono la J-perm');
 });
 
 test('lessons 3 and 5 open with the letter map', () => {

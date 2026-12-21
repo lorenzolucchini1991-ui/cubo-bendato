@@ -11,7 +11,7 @@ export function mount(container, ctx) {
   let asked = 0, right = 0;
   const stage = h('div');
   container.append(h('h2', { style: 'margin-top:0' }, 'C\'è parità?'),
-    h('p', { class: 'gentle' }, 'Traccia gli spigoli (anche solo contandoli) e decidi: il numero di lettere è dispari? Dieci mescolate per sessione, con calma.'), stage);
+    h('p', { class: 'gentle' }, 'Traccia gli angoli (anche solo contandoli) e decidi: il numero di lettere è dispari? Dieci mescolate per sessione, con calma.'), stage);
 
   function ask() {
     if (asked >= SESSION) {
@@ -25,8 +25,8 @@ export function mount(container, ctx) {
     const answer = (yes) => {
       const truth = hasParity(s);
       asked++; if (yes === truth) right++;
-      const n = referenceMemo(s).edges.length;
-      stage.replaceChildren(h('div', { class: 'feedback ' + (yes === truth ? 'ok' : 'bad') }, `${yes === truth ? 'Giusto' : 'Non proprio'}: gli spigoli hanno ${n} lettere, quindi ${truth ? 'c\'è' : 'non c\'è'} parità.`),
+      const n = referenceMemo(s).corners.length;
+      stage.replaceChildren(h('div', { class: 'feedback ' + (yes === truth ? 'ok' : 'bad') }, `${yes === truth ? 'Giusto' : 'Non proprio'}: gli angoli hanno ${n} lettere, quindi ${truth ? 'c\'è' : 'non c\'è'} parità.`),
         h('button', { type: 'button', class: 'primary', onclick: ask }, 'Avanti'));
     };
     stage.replaceChildren(h('p', { class: 'counter' }, `Mescolata ${asked + 1} di ${SESSION}`), h('div', { class: 'scramble' }, scramble), renderNet(s, { size: 24 }),

@@ -11,7 +11,7 @@ import { navRow } from '../pages/guided.js';
 const NAME = { edges: 'spigoli', corners: 'angoli' };
 const ONE = { edges: 'spigolo', corners: 'angolo' };
 const MAP = { edges: EDGE_LETTERS, corners: CORNER_LETTERS };
-const ALG = { edges: 'T-perm', corners: 'Y-perm' };
+const ALG = { edges: 'J-perm', corners: 'J-perm' };
 
 export const lastStep = (trial) => LEVELS[trial.level].kinds.length * 3 - 1;
 
@@ -30,7 +30,7 @@ export function mount(c, ctx, api) {
     c.append(h('h2', { style: 'margin-top:0' }, `Le lettere degli ${NAME[kind]}`),
       h('p', {}, `Ora troviamo le lettere degli ${NAME[kind]}. Il cubo non si muove: lo guardi e basta, sempre con il bianco sopra e il verde davanti.`),
       h('ol', {},
-        h('li', {}, `Si parte dal buffer: ${kind === 'edges' ? 'lo spigolo sopra, a destra del centro della faccia bianca (lettera B)' : 'l\'angolo sopra, in alto a sinistra della faccia bianca (lettera A)'}.`),
+        h('li', {}, `Si parte dal buffer: ${kind === 'edges' ? 'lo spigolo sopra, a destra del centro della faccia bianca (lettera B)' : 'l\'angolo sopra, in basso a destra della faccia bianca, cioè sopra davanti a destra (lettera C)'}.`),
         h('li', {}, 'Guardi l\'adesivo che c\'è lì e ti chiedi: sul cubo risolto, in quale posto va questo adesivo? La lettera di quel posto è la prima lettera.'),
         h('li', {}, 'Poi guardi il posto di quella lettera e ripeti: l\'adesivo che trovi lì ti dà la lettera successiva.'),
         h('li', {}, 'Ti dico io dove guardare a ogni passo e, se serve, ti aiuto.')),
@@ -45,7 +45,7 @@ export function mount(c, ctx, api) {
       letters.length ? h('p', {}, `Ecco la tua sequenza, divisa a coppie (${letters.length} lettere):`) : h('p', {}, 'Nessuna lettera da ricordare.'),
       letters.length ? chips(letters) : '',
       letters.length % 2 === 1 ? h('p', {}, 'Il numero di lettere è dispari: l\'ultima lettera resta da sola. Va benissimo.') : '',
-      kind === 'edges' && hasParityTrial(t) ? h('div', { class: 'feedback' }, h('b', {}, 'Parità. '), 'Con un numero dispari di lettere degli spigoli serve la parità: dopo gli spigoli farai l\'algoritmo di parità, poi gli angoli. Te lo ricorderò io al momento giusto.') : '',
+      kind === 'corners' && hasParityTrial(t) ? h('div', { class: 'feedback' }, h('b', {}, 'Parità. '), 'Con un numero dispari di lettere degli angoli serve la parità: dopo gli angoli farai una J-perm in più, poi gli spigoli. Te lo ricorderò io al momento giusto.') : '',
       navRow(api, { onNext: () => (lastKind ? api.goPhase('words') : api.next()), back: true }));
     return;
   }

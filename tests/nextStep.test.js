@@ -24,13 +24,11 @@ test('the current lesson is the furthest open one not yet passed', () => {
   assert.equal(currentLesson(p), 3);
 });
 
-test('lesson 2 asks for the T-perm first, then the Y-perm', () => {
+test('lesson 2 asks for the J-perm', () => {
   const p = defaultProgress();
   p.lessons[1].done = true;
-  assert.match(nextStep(p).title, /T-perm/);
-  withCounters(p, 2, { tperm: 5 });
-  assert.match(nextStep(p).title, /Y-perm/);
-  withCounters(p, 2, { yperm: 2 });
+  assert.match(nextStep(p).title, /J-perm/);
+  withCounters(p, 2, { jperm: 2 });
   assert.match(nextStep(p).progress, /2 su 5/);
 });
 

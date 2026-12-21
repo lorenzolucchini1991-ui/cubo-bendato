@@ -1,6 +1,6 @@
 // Promemoria: tutto quello che serve ricordare, in una pagina sola.
 import { LESSONS } from './lessons.js';
-import { T_PERM, Y_PERM, PARITY_ALG } from '../core/op.js';
+import { J_PERM } from '../core/op.js';
 
 const layerAlgs = LESSONS[0].sections.filter((s) => s.alg).map((s) => ({ name: s.title, alg: s.alg, start: 'case' }));
 
@@ -28,16 +28,15 @@ export const CHEATSHEET = [
   {
     title: 'Algoritmi del metodo bendato',
     algs: [
-      { name: 'T-perm (spigoli)', alg: T_PERM, note: 'Scambia lo spigolo sopra a destra (B) con quello sopra a sinistra (D).', start: 'solved' },
-      { name: 'Y-perm (angoli)', alg: Y_PERM, note: 'Scambia l\'angolo sopra dietro a sinistra (A) con quello sopra davanti a destra (C).', start: 'solved' },
-      { name: 'Parità', alg: PARITY_ALG, note: 'Solo se gli spigoli hanno un numero dispari di lettere: si fa dopo gli spigoli e prima degli angoli.', start: 'solved' },
+      { name: 'J-perm (l\'unico algoritmo)', alg: J_PERM, note: 'Scambia lo spigolo sopra a destra (B) con quello sopra davanti (C), e l\'angolo sopra davanti a destra (C) con quello sopra dietro a destra (B). In 3 pezzetti: R U2 R\' U\' · R U2 L\' U · R\' U\' L.', start: 'solved' },
+      { name: 'Parità: J-perm a vuoto', alg: J_PERM, note: 'Solo se gli angoli hanno un numero dispari di lettere: una J-perm in più dopo gli angoli e prima degli spigoli.', start: 'solved' },
     ],
   },
   {
     title: 'Buffer e scambio',
     items: [
-      'Spigoli: il buffer è lo spigolo sopra a destra (lettera B). Lo scambi con la posizione D (sopra a sinistra) usando la T-perm.',
-      'Angoli: il buffer è l\'angolo sopra dietro a sinistra (lettera A). Lo scambi con la posizione C (sopra davanti a destra) usando la Y-perm.',
+      'Spigoli: il buffer è lo spigolo sopra a destra (lettera B). Lo scambi con la posizione C (sopra davanti) usando la J-perm. Preparazioni solo con L, D, l, d.',
+      'Angoli: il buffer è l\'angolo sopra davanti a destra (lettere C, J, M). Lo scambi con la posizione B (sopra dietro a destra) usando la stessa J-perm. Preparazioni solo con D, L, B.',
       'Per ogni lettera: preparazione · algoritmo · preparazione al contrario. La preparazione porta il pezzo nel punto di scambio senza toccare il buffer.',
       'Se nel buffer torna il suo stesso pezzo ma restano pezzi da sistemare, scegli un pezzo non risolto e continua da lì (spezzare il ciclo).',
     ],
@@ -46,7 +45,7 @@ export const CHEATSHEET = [
   { title: 'Le lettere degli angoli', widget: 'letterMap:corners', items: ['Su ogni faccia: si parte dall\'angolo in alto a sinistra e si gira in senso orario.', 'Stesso ordine delle facce degli spigoli.'] },
   {
     title: 'La procedura bendato',
-    items: ['1. Mescola.', '2. Traccia gli spigoli e crea le parole.', '3. Traccia gli angoli.', '4. Ripassa la storia una volta.', '5. Benda.', '6. Spigoli, poi la parità se serve, poi gli angoli.', '7. Togli la benda!'],
+    items: ['1. Mescola.', '2. Traccia gli angoli e contali.', '3. Traccia gli spigoli e crea le parole.', '4. Ripassa la storia una volta.', '5. Benda.', '6. Angoli, poi la J-perm di parità se gli angoli sono dispari, poi gli spigoli.', '7. Togli la benda!'],
   },
   { title: 'Algoritmi del metodo a strati (giallo sopra)', algs: layerAlgs },
 ];

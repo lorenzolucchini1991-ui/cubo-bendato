@@ -4,7 +4,7 @@ import { lcg } from './helpers.js';
 import { solved, applyAlg } from '../src/core/cube.js';
 import { randomScramble } from '../src/core/scramble.js';
 import { LETTERS, edgeStickerOf, cornerStickerOf, EDGE_LETTERS, CORNER_LETTERS } from '../src/core/speffz.js';
-import { PARITY_ALG, T_PERM, Y_PERM, EDGE_SETUPS, CORNER_SETUPS, edgeSwapAlg, cornerSwapAlg, referenceMemo, checkMemo, hasParity, normalizeLetters, EDGE_BUFFER, CORNER_BUFFER } from '../src/core/op.js';
+import { PARITY_ALG, J_PERM, EDGE_SETUPS, CORNER_SETUPS, edgeSwapAlg, cornerSwapAlg, referenceMemo, checkMemo, hasParity, normalizeLetters, EDGE_BUFFER, CORNER_BUFFER } from '../src/core/op.js';
 
 const S0 = solved();
 // Stato "etichettato": ogni adesivo ha un carattere unico, così si vede anche lo scambio di adesivi dello stesso colore.
@@ -19,8 +19,8 @@ test('every edge target has a setup, buffer letters have none', () => {
   for (const l of LETTERS) assert.equal(l in CORNER_SETUPS, !CORNER_BUFFER.includes(l), l);
 });
 
-test('edgeSwapAlg swaps buffer B with the target sticker, side effect only on T-perm corners', () => {
-  const tCorners = changed(applyAlg(LAB, T_PERM), CORNER_IDX);
+test('edgeSwapAlg swaps buffer B with the target sticker, side effect only on J-perm corners', () => {
+  const tCorners = changed(applyAlg(LAB, J_PERM), CORNER_IDX);
   for (const l of LETTERS.filter((x) => !EDGE_BUFFER.includes(x))) {
     const s = applyAlg(LAB, edgeSwapAlg(l));
     assert.equal(s[edgeStickerOf('B')], LAB[edgeStickerOf(l)], l);
@@ -31,12 +31,12 @@ test('edgeSwapAlg swaps buffer B with the target sticker, side effect only on T-
   }
 });
 
-test('cornerSwapAlg swaps buffer A with the target sticker, side effect only on Y-perm edges', () => {
-  const yEdges = changed(applyAlg(LAB, Y_PERM), EDGE_IDX);
+test('cornerSwapAlg swaps buffer C with the target sticker, side effect only on J-perm edges', () => {
+  const yEdges = changed(applyAlg(LAB, J_PERM), EDGE_IDX);
   for (const l of LETTERS.filter((x) => !CORNER_BUFFER.includes(x))) {
     const s = applyAlg(LAB, cornerSwapAlg(l));
-    assert.equal(s[cornerStickerOf('A')], LAB[cornerStickerOf(l)], l);
-    assert.equal(s[cornerStickerOf(l)], LAB[cornerStickerOf('A')], l);
+    assert.equal(s[cornerStickerOf('C')], LAB[cornerStickerOf(l)], l);
+    assert.equal(s[cornerStickerOf(l)], LAB[cornerStickerOf('C')], l);
     assert.equal(changed(s, CORNER_IDX).length, 6, l);
     assert.deepEqual(changed(s, EDGE_IDX), yEdges, l);
     assert.deepEqual(changed(s, CENTERS), [], l);
@@ -110,25 +110,26 @@ test('normalizeLetters', () => {
   assert.deepEqual(normalizeLetters(' m-a.g '), ['M', 'A', 'G']);
 });
 
-test('full OP pipeline (edges, parity, corners) really solves the cube', async () => {
+test('full pipeline (corners, parity, edges) really solves the cube', async () => {
   const { isSolved } = await import('../src/core/cube.js');
   for (const s of scrambles) {
     const m = referenceMemo(s);
+    assert.equal(m.parity, m.corners.length % 2 === 1);
     let st = s;
-    for (const l of m.edges) st = applyAlg(st, edgeSwapAlg(l));
-    if (m.parity) st = applyAlg(st, PARITY_ALG);
     for (const l of m.corners) st = applyAlg(st, cornerSwapAlg(l));
+    if (m.parity) st = applyAlg(st, PARITY_ALG);
+    for (const l of m.edges) st = applyAlg(st, edgeSwapAlg(l));
     assert.ok(isSolved(st), `non risolto, parità=${m.parity}`);
   }
 });
 
-test('corners are traced on the scrambled cube as the user sees it', () => {
+test('edges are traced on the scrambled cube as the user sees it', () => {
   for (const s of scrambles) {
     const m = referenceMemo(s);
     let st = s;
-    for (const l of m.edges) st = applyAlg(st, edgeSwapAlg(l));
+    for (const l of m.corners) st = applyAlg(st, cornerSwapAlg(l));
     if (m.parity) st = applyAlg(st, PARITY_ALG);
-    for (const i of CORNER_IDX) assert.equal(st[i], s[i], `angolo ${i} cambiato prima della fase angoli`);
+    for (const i of EDGE_IDX) assert.equal(st[i], s[i], `spigolo ${i} cambiato prima della fase spigoli`);
   }
 });
 

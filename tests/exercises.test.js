@@ -4,16 +4,17 @@ import { isValidSetup, createTracingFlow, pairsOf, mergePairs } from '../src/ui/
 import { EDGE_SETUPS, CORNER_SETUPS } from '../src/core/op.js';
 
 test('isValidSetup accepts the table setup', () => {
-  assert.ok(isValidSetup('L', EDGE_SETUPS.L, 'edges'));
-  assert.ok(isValidSetup('P', CORNER_SETUPS.P, 'corners'));
-  assert.ok(isValidSetup('D', '', 'edges'));
+  for (const l of Object.keys(EDGE_SETUPS)) assert.ok(isValidSetup(l, EDGE_SETUPS[l], 'edges'), l);
+  for (const l of Object.keys(CORNER_SETUPS)) assert.ok(isValidSetup(l, CORNER_SETUPS[l], 'corners'), l);
+  assert.ok(isValidSetup('C', '', 'edges'));
+  assert.ok(isValidSetup('B', '', 'corners'));
 });
 
 test('isValidSetup accepts an alternative working setup', () => {
-  assert.ok(isValidSetup('X', "L2", 'edges'));
-  assert.ok(isValidSetup('X', "L' L'", 'edges')); // stessa preparazione scritta diversamente
-  assert.ok(isValidSetup('U', "D' L2", 'edges'));
-  assert.ok(isValidSetup('U', "D D D L L", 'edges'));
+  assert.ok(isValidSetup('W', "l2", 'edges'));
+  assert.ok(isValidSetup('W', "l' l'", 'edges')); // stessa preparazione scritta diversamente
+  assert.ok(isValidSetup('X', "D' l2", 'edges'));
+  assert.ok(isValidSetup('X', "D D D l l", 'edges'));
 });
 
 test('isValidSetup rejects a setup that moves the buffer or misses the target', () => {

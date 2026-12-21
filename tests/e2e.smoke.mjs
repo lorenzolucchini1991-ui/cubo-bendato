@@ -32,17 +32,17 @@ try {
   await page.click('a.brand');
   await page.waitForSelector('.lesson-list');
   assert.equal(await page.locator('.lesson-list .locked').count(), 6);
-  // Lezione 1 saltata: il prossimo passo diventa la T-perm della lezione 2.
-  assert.match(await page.getByRole('region', { name: 'Il tuo prossimo passo' }).textContent(), /T-perm/);
+  // Lezione 1 saltata: il prossimo passo diventa la J-perm della lezione 2.
+  assert.match(await page.getByRole('region', { name: 'Il tuo prossimo passo' }).textContent(), /J-perm/);
 
   await page.click('a[href="#/lezione/2"]');
   const player = page.locator('.player').first();
   assert.equal(await player.locator('.move-big').textContent(), 'Prossima mossa: R');
   assert.match(await player.locator('.move-desc').textContent(), /faccia destra/);
   assert.equal(await player.locator('.move-arrow').count(), 1);
-  for (let i = 0; i < 14; i++) await player.getByTitle('Mossa successiva').click();
+  for (let i = 0; i < 11; i++) await player.getByTitle('Mossa successiva').click();
   assert.equal(await player.locator('.move-big').textContent(), 'Fatto!');
-  assert.equal(await player.locator('.move.done').count(), 14);
+  assert.equal(await player.locator('.move.done').count(), 11);
   assert.equal(await page.locator('.before-after').count(), await page.locator('.player').count());
 
   // Lezione 3: mappa delle lettere con 24 lettere sugli spigoli.
@@ -77,8 +77,8 @@ try {
   await page.reload();
   await page.waitForSelector('.walkthrough');
   for (let i = 0; i < 4; i++) await page.locator('section.card', { hasText: 'Un esempio guidato' }).locator('.walkthrough').getByRole('button', { name: 'Avanti ▶' }).click();
-  assert.match(await page.locator('section.card', { hasText: 'Un esempio guidato' }).locator('.walkthrough').textContent(), /L X R D/);
-  const setupL = page.locator('section.card', { hasText: 'Esempio disegnato: lettera L' });
+  assert.match(await page.locator('section.card', { hasText: 'Un esempio guidato' }).locator('.walkthrough').textContent(), /K Q W C/);
+  const setupL = page.locator('section.card', { hasText: 'Esempio disegnato: lettera K' });
   for (let i = 0; i < 3; i++) await setupL.getByRole('button', { name: 'Avanti ▶' }).click();
   assert.match(await setupL.textContent(), /Cubo risolto/, 'esempio di preparazione disegnato');
 
@@ -262,7 +262,7 @@ try {
   for (let i = 0; i < 3; i++) await tw.getByRole('button', { name: 'Avanti ▶' }).click();
   assert.match(await tw.textContent(), /Passo 4 di 4/);
   assert.match(await tw.textContent(), /Lettere: O W/);
-  const pe = ex.locator('section.card', { hasText: 'Esempio disegnato: lettera P' });
+  const pe = ex.locator('section.card', { hasText: 'Esempio disegnato: lettera O' });
   assert.equal(await pe.locator('svg').count(), 1);
   await ex.goto(URL_ + '#/lezione/8');
   const full = ex.locator('section.card', { hasText: 'Un cubo completo' });

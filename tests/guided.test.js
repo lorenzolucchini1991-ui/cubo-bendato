@@ -40,7 +40,7 @@ test('following the suggestions reproduces referenceMemo', () => {
 test('first lookAt is the buffer, then the last letter', () => {
   const t = newTrial(3, lcg(5));
   assert.equal(traceStatus(t, 'edges').lookAt, 'B');
-  assert.equal(traceStatus(t, 'corners').lookAt, 'A');
+  assert.equal(traceStatus(t, 'corners').lookAt, 'C');
   const first = traceStatus(t, 'edges').suggestion;
   t.letters.edges.push(first);
   assert.equal(traceStatus(t, 'edges').lookAt, first);
@@ -111,8 +111,8 @@ test('solveSteps solve the trained part, step by step', () => {
 test('solve step display uses separators', () => {
   const t = fillAll(newTrial(3, lcg(9)));
   for (const s of solveSteps(t)) {
-    if (s.kind === 'parity') assert.equal(s.display, 'Parità');
-    else assert.match(s.display, s.kind === 'edges' ? /T-perm/ : /Y-perm/);
+    if (s.kind === 'parity') assert.match(s.display, /^Parità/);
+    else assert.match(s.display, /J-perm/);
   }
 });
 
@@ -163,7 +163,7 @@ test('wordSteps: words, one scene per link between words, then recall, for each 
   const t = newTrial(3, lcg(8));
   t.letters = { edges: ['A', 'B', 'C', 'D', 'E'], corners: ['F', 'G'] };
   assert.deepEqual(wordSteps(t).map((s) => `${s.kind}:${s.type}${s.i ?? ''}`),
-    ['edges:words', 'edges:scene0', 'edges:scene1', 'edges:recall', 'corners:words', 'corners:scene0', 'corners:recall']);
+    ['corners:words', 'corners:scene0', 'corners:recall', 'edges:words', 'edges:scene0', 'edges:scene1', 'edges:recall']);
   t.letters = { edges: [], corners: [] };
   assert.deepEqual(wordSteps(t).map((s) => s.type), ['none']);
   t.level = 1; t.letters = { edges: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], corners: ['X'] };
@@ -175,7 +175,8 @@ test('wrongReason explains buffer letters and already-solved pieces', async () =
   const t = newTrial(3, lcg(12));
   assert.equal(wrongReason(t, 'edges', 'B'), 'buffer');
   assert.equal(wrongReason(t, 'edges', 'M'), 'buffer');
-  assert.equal(wrongReason(t, 'corners', 'R'), 'buffer');
+  assert.equal(wrongReason(t, 'corners', 'J'), 'buffer');
+  assert.equal(wrongReason(t, 'corners', 'R'), null);
   const solvedPiece = ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'].find((l) => !unsolvedLetters(trialState(t), 'edges').includes(l));
   if (solvedPiece) assert.equal(wrongReason(t, 'edges', solvedPiece), 'solved');
   const st = traceStatus(t, 'edges');

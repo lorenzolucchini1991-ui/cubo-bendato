@@ -30,7 +30,7 @@ export function mount(container, ctx, { kind }) {
     };
     const show = () => {
       out.replaceChildren(h('p', {}, 'Una preparazione possibile: ', h('span', { class: 'alg' }, table[letter] || '(nessuna)')),
-        h('p', { class: 'gentle' }, 'Ecco lo scambio completo (preparazione, ' + (edges ? 'T-perm' : 'Y-perm') + ', preparazione al contrario):'));
+        h('p', { class: 'gentle' }, 'Ecco lo scambio completo (preparazione, ' + 'J-perm' + ', preparazione al contrario):'));
       mountPlayer(out, solved(), edges ? edgeSwapAlg(letter) : cornerSwapAlg(letter));
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });

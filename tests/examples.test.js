@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { solved, applyAlg, isSolved } from '../src/core/cube.js';
-import { EDGE_SETUPS, CORNER_SETUPS, T_PERM, Y_PERM, PARITY_ALG } from '../src/core/op.js';
+import { EDGE_SETUPS, CORNER_SETUPS, J_PERM, PARITY_ALG } from '../src/core/op.js';
 import { setupExample, twistSteps, TWIST_STATE, fullExample, algChanges } from '../src/core/examples.js';
 
 test('setupExample: 4 steps for every letter, ending with the cube solved', () => {
@@ -47,8 +47,8 @@ test('full example: cycle break, parity and a twisted corner, and the moves real
 });
 
 test('algChanges marks exactly the stickers an algorithm moves', () => {
-  assert.ok(algChanges(T_PERM).length > 0);
-  for (const a of [T_PERM, Y_PERM, PARITY_ALG]) for (const i of algChanges(a)) assert.notEqual(applyAlg(solved(), a)[i], solved()[i]);
+  assert.ok(algChanges(J_PERM).length > 0);
+  for (const a of [J_PERM, PARITY_ALG]) for (const i of algChanges(a)) assert.notEqual(applyAlg(solved(), a)[i], solved()[i]);
 });
 
 test('flipped-edge example: two edges flipped in place, letters C I solve them', async () => {

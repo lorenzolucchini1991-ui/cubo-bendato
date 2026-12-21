@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { solved, applyMove, applyAlg, parseAlg, invertAlg, isSolved } from '../src/core/cube.js';
 
-const T = "R U R' U' R' F R2 U' R' U' R U R' F'";
-const Y = "F R U' R' U' R U R' F' R U R' U' R' F R F'";
+const T = "R U2 R' U' R U2 L' U R' U' L"; // J-perm
 
 test('solved state has 54 facelets, 9 per face', () => {
   const s = solved();
@@ -41,13 +40,12 @@ test('alg followed by its inverse is identity', () => {
   assert.equal(applyAlg(applyAlg(s, a), invertAlg(a)), s);
 });
 
-test('T-perm and Y-perm have order 2', () => {
+test('J-perm has order 2', () => {
   assert.ok(isSolved(applyAlg(applyAlg(solved(), T), T)));
-  assert.ok(isSolved(applyAlg(applyAlg(solved(), Y), Y)));
   assert.ok(!isSolved(applyAlg(solved(), T)));
 });
 
-test('T-perm leaves D face and middle layer untouched', () => {
+test('J-perm leaves D face and middle layer untouched', () => {
   const s = applyAlg(solved(), T);
   assert.equal(s.slice(27, 36), 'DDDDDDDDD');
   for (const base of [9, 18, 36, 45]) assert.equal(s.slice(base + 3, base + 9), solved().slice(base + 3, base + 9));

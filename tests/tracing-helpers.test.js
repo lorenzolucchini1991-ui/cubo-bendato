@@ -5,7 +5,7 @@ import { solved, applyAlg, invertAlg } from '../src/core/cube.js';
 import { randomScramble } from '../src/core/scramble.js';
 import { referenceMemo, PARITY_ALG, edgeSwapAlg, targetLetter, isValidNext, unsolvedLetters, pieceInPlace, swapAlg } from '../src/core/op.js';
 
-const BUF = { edges: ['B', 'M'], corners: ['A', 'E', 'R'] };
+const BUF = { edges: ['B', 'M'], corners: ['C', 'J', 'M'] };
 
 function follow(state, kind) {
   const letters = [];
@@ -24,10 +24,10 @@ test('tracing helpers agree with referenceMemo', () => {
   for (let i = 0; i < 100; i++) {
     const s = applyAlg(solved(), randomScramble(20, rng));
     const ref = referenceMemo(s);
-    const e = follow(s, 'edges');
-    assert.deepEqual(e.letters, ref.edges);
-    const c = follow(ref.parity ? applyAlg(e.state, PARITY_ALG) : e.state, 'corners');
+    const c = follow(s, 'corners');
     assert.deepEqual(c.letters, ref.corners);
+    const e = follow(ref.parity ? applyAlg(c.state, PARITY_ALG) : c.state, 'edges');
+    assert.deepEqual(e.letters, ref.edges);
   }
 });
 
