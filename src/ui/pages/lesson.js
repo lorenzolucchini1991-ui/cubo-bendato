@@ -57,7 +57,7 @@ function fullExampleSteps(progress) {
     { text: `Lettere degli spigoli: ${el.join(' ')}. Sono ${el.length}: ${el.length % 2 ? 'dispari, quindi servirà la parità' : 'pari, niente parità'}. A coppie, con le tue parole: ${words(el)}. Ora collegale in una storia buffa.` },
     ...ex.corners.map((r, i) => ({ state: r.state, highlight: r.highlight, text: `Angoli, lettera ${i + 1}: ${r.text} Scrivi ${r.letter}.` })),
     { text: `Lettere degli angoli: ${cl.join(' ')}. A coppie: ${words(cl)}. Il ciclo spezzato su O e poi W è l'angolo ruotato al suo posto. Ora puoi bendarti.` },
-    { text: 'La risoluzione, una riga alla volta:', extra: h('ol', {}, ...ex.solve.map((s) => h('li', {}, s.kind === 'parity' ? 'Parità (le lettere degli spigoli erano dispari)' : `${s.letter} (${s.kind === 'edges' ? 'spigolo' : 'angolo'}): `, s.kind === 'parity' ? '' : h('span', { class: 'alg' }, s.display)))) },
+    { text: 'La risoluzione, una riga alla volta:', extra: h('ol', {}, ...ex.solve.map((s) => h('li', {}, s.kind === 'parity' ? 'Parità: una J-perm a vuoto (le lettere degli angoli erano dispari)' : `${s.letter} (${s.kind === 'edges' ? 'spigolo' : 'angolo'}): `, s.kind === 'parity' ? '' : h('span', { class: 'alg' }, s.display)))) },
     { state: ex.solve.reduce((st, s) => applyAlg(st, s.moves), ex.state), text: 'Togli la benda: il cubo è risolto. Se il tuo non lo è, rileggi gli errori frequenti qui sotto e riprova con calma.' },
   ];
 }

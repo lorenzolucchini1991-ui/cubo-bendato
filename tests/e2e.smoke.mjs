@@ -84,7 +84,22 @@ try {
 
   await page.goto(URL_ + '#/palestra');
   await page.waitForSelector('[data-exercise="review"] svg');
-  assert.equal(await page.locator('.exercise').count(), 3);
+  assert.equal(await page.locator('.exercise').count(), 4);
+  // Fai e disfa: preparazione, disfa, controllo.
+  const du = page.locator('[data-exercise="doUndo"]');
+  await du.getByRole('button', { name: 'Fatto ▶' }).click();
+  await du.getByText('Mostra come si disfa').click();
+  assert.match(await du.textContent(), /a voce/);
+  await du.getByRole('button', { name: 'Fatto ▶' }).click();
+  await du.getByRole('button', { name: 'Sì, è risolto' }).click();
+  await du.getByRole('button', { name: 'Prossima lettera ▶' }).click();
+  await du.getByRole('button', { name: 'Angoli' }).click();
+  assert.match(await du.textContent(), /\(angolo\)/);
+  await du.getByRole('checkbox').check();
+  await du.getByRole('button', { name: 'Fatto ▶' }).click();
+  await du.getByRole('button', { name: 'Fatto ▶' }).click();
+  await du.getByRole('button', { name: 'No', exact: true }).click();
+  assert.equal(await du.locator('.player').count(), 1);
 
   // Prova guidata, livello 1: dall'inizio alla fine, con gli aiuti.
   await page.goto(URL_ + '#/lezione/4');

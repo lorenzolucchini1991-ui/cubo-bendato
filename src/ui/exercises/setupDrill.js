@@ -13,7 +13,7 @@ export function mount(container, ctx, { kind }) {
   const table = edges ? EDGE_SETUPS : CORNER_SETUPS;
   const targets = LETTERS.filter((l) => !(edges ? EDGE_BUFFER : CORNER_BUFFER).includes(l));
   const stickerOf = edges ? edgeStickerOf : cornerStickerOf;
-  const spot = edges ? 'D (sopra a sinistra)' : 'C (sopra, davanti a destra)';
+  const spot = edges ? 'C (sopra davanti)' : 'B (sopra, dietro a destra)';
   const stage = h('div');
   container.append(h('h2', { style: 'margin-top:0' }, `Le mosse di preparazione (${edges ? 'spigoli' : 'angoli'})`),
     h('p', { class: 'gentle' }, `Porta l'adesivo evidenziato nella posizione ${spot}, senza toccare il buffer. Se non serve nessuna mossa, lascia vuoto. Va bene qualunque preparazione che funziona.`), stage);

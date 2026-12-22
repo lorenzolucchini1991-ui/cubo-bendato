@@ -8,7 +8,7 @@ export function render(root, app) {
   root.append(h('h1', {}, 'Palestra della memoria'),
     h('p', { class: 'lead' }, 'Pochi minuti quando ti va. Ti propongo per primi i punti dove sbagli di più.'),
     h('p', {}, h('a', { href: '#/dizionario' }, 'Apri il dizionario delle coppie →')));
-  const cards = [['pairWords'], ['sequenceRecall']];
+  const cards = [['doUndo'], ['pairWords'], ['sequenceRecall']];
   for (const [id] of cards) {
     const slot = h('section', { class: 'card exercise', 'data-exercise': id });
     root.append(slot);

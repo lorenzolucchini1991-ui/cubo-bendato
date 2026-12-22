@@ -80,7 +80,7 @@ export const LESSONS = [
       { title: 'Spigoli al loro posto ma girati', text: 'Uno spigolo può essere nel suo posto ma con i colori invertiti: non è risolto. Non succede mai a uno solo: sono sempre almeno due (a volte uno dei due è il buffer). Si sistema spezzando il ciclo: scrivi le due lettere di quello spigolo, una dopo l\'altra. Segui l\'esempio con "Avanti".', widget: 'flipExample' },
       { title: 'Ricorda', text: 'Ogni lettera, anche quelle dei cicli spezzati, è una J-perm. Le lettere degli spigoli non serve contarle: per la parità contano solo gli angoli (lezione 6).' },
     ],
-    exercises: ['setupDrill:edges', 'tracing:edges'],
+    exercises: ['doUndo', 'setupDrill:edges', 'tracing:edges'],
     declarations: [{ key: 'edgeSolves', label: 'Ho risolto tutti gli spigoli di una mescolata, guardando', target: 3 }],
     pass: { description: '3 tracciamenti degli spigoli giusti (li controlla il sito) e 3 risoluzioni degli spigoli (le dichiari tu).', check: (p) => atLeast(p, 4, 'tracingOk', 3) && atLeast(p, 4, 'edgeSolves', 3) },
   },
