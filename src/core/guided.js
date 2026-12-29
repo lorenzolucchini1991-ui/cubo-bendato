@@ -14,6 +14,10 @@ export const LEVELS = {
   3: { kinds: ['corners', 'edges'], words: true, after: 7, title: 'Cubo completo, con le parole', what: 'Angoli, eventuale parità e spigoli: la prova completa, come quando sarai bendato.' },
 };
 export const PHASES = ['prepare', 'letters', 'words', 'solve', 'end'];
+// Con il foglio si scrivono le lettere su carta: la fase delle parole si salta.
+export const phasesOf = (trial) => PHASES.filter((p) => !(trial.paper && p === 'words'));
+export function nextPhase(trial, phase) { const ps = phasesOf(trial); return ps[Math.min(ps.indexOf(phase) + 1, ps.length - 1)]; }
+export function prevPhase(trial, phase) { const ps = phasesOf(trial); const i = ps.indexOf(phase); return i > 0 ? ps[i - 1] : null; }
 
 const K = {
   edges: { map: EDGE_LETTERS, buffer: EDGE_BUFFER, pieceOf: edgePieceOf, setups: EDGE_SETUPS, alg: 'J-perm' },

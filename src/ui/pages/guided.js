@@ -1,6 +1,6 @@
 // Prova guidata: scelta del livello, barra delle fasi e passi di ogni fase.
 import { h } from '../dom.js';
-import { LEVELS, PHASES, newTrial } from '../../core/guided.js';
+import { LEVELS, newTrial, phasesOf, prevPhase } from '../../core/guided.js';
 import { loadTrial, saveTrial, clearTrial } from '../../core/trialStore.js';
 import { lessonContext } from './lesson.js';
 
@@ -13,6 +13,8 @@ const MODULES = {
   end: () => import('../guided/solve.js'),
 };
 const store = () => { try { return window.localStorage; } catch { return null; } };
+const PAPER_KEY = 'cubo-bendato:foglio';
+const paperPref = (s) => { try { return s?.getItem(PAPER_KEY) !== 'no'; } catch { return true; } };
 
 export function render(root, app, levelStr) {
   const ctx = lessonContext(app, null);
@@ -31,12 +33,18 @@ export function render(root, app, levelStr) {
           h('button', { type: 'button', onclick: () => { trial = null; if (storage) clearTrial(storage); chooser(suggested); } }, 'Nuova prova'))));
       return;
     }
+    const paper = h('input', { type: 'checkbox', id: 'paper-mode' });
+    paper.checked = paperPref(storage);
+    paper.addEventListener('change', () => { try { storage?.setItem(PAPER_KEY, paper.checked ? 'si' : 'no'); } catch { /* niente */ } });
+    root.append(h('section', { class: 'card guided-paper' }, h('h2', { style: 'margin-top:0' }, '📝 Modalità con il foglio'),
+      h('p', {}, 'Consigliata finché impari: tieni accanto un foglio e una penna. Scrivi ogni lettera appena la trovi, poi risolvi leggendo il foglio. Così alleni solo le mani, senza dover anche ricordare. La fase delle parole si salta.'),
+      h('label', { for: 'paper-mode', style: 'display:block' }, paper, ' Usa il foglio')));
     for (const [n, lv] of Object.entries(LEVELS)) {
       root.append(h('section', { class: 'card guided-level' + (Number(n) === suggested ? ' suggested' : '') },
         h('h2', { style: 'margin-top:0' }, `Livello ${n} · ${lv.title}`),
         h('p', {}, lv.what),
         h('p', { class: 'gentle' }, `Consigliato dopo la lezione ${lv.after}.`),
-        h('button', { type: 'button', class: 'primary', onclick: () => { trial = newTrial(Number(n)); persist(); run(); } }, 'Inizia')));
+        h('button', { type: 'button', class: 'primary', onclick: () => { trial = { ...newTrial(Number(n)), paper: paper.checked }; persist(); run(); } }, 'Inizia')));
     }
   }
 
@@ -48,18 +56,18 @@ export function render(root, app, levelStr) {
     next() { trial.step++; persist(); run(); },
     async back() {
       if (trial.step > 0) { trial.step--; persist(); return run(); }
-      const i = PHASES.indexOf(trial.phase);
-      if (i === 0) return;
-      trial.phase = PHASES[i - 1];
+      const prev = prevPhase(trial, trial.phase);
+      if (!prev) return;
+      trial.phase = prev;
       trial.step = (await MODULES[trial.phase]()).lastStep(trial);
       persist();
       run();
     },
-    goPhase(phase) { trial.phase = phase; trial.step = 0; persist(); run(); },
+    goPhase(phase) { trial.phase = phase === 'words' && trial.paper ? 'solve' : phase; trial.step = 0; persist(); run(); },
     restart(same) {
       const lose = trial.letters.edges.length + trial.letters.corners.length > 0;
       if (lose && !window.confirm('Vuoi ricominciare la prova da capo? Le lettere e le scene di questa prova si perdono.')) return;
-      trial = same ? { ...newTrial(trial.level), scramble: trial.scramble } : newTrial(trial.level);
+      trial = { ...newTrial(trial.level), paper: !!trial.paper, ...(same ? { scramble: trial.scramble } : {}) };
       persist(); run();
     },
     newTrial() { trial = null; if (storage) clearTrial(storage); chooser(); },
@@ -68,11 +76,12 @@ export function render(root, app, levelStr) {
   async function run() {
     const phase = trial.phase;
     const mod = await MODULES[phase]();
-    const bar = h('ol', { class: 'phase-bar' }, ...Object.entries(PHASE_LABELS).map(([p, label]) =>
-      h('li', { class: p === phase ? 'current' : PHASES.indexOf(p) < PHASES.indexOf(phase) ? 'done' : '' }, label)));
+    const ps = phasesOf(trial);
+    const bar = h('ol', { class: 'phase-bar' }, ...Object.entries(PHASE_LABELS).filter(([p]) => ps.includes(p)).map(([p, label]) =>
+      h('li', { class: p === phase ? 'current' : ps.indexOf(p) < ps.indexOf(phase) ? 'done' : '' }, label)));
     const body = h('section', { class: 'card guided-step' });
     root.replaceChildren(
-      h('div', { class: 'row guided-top' }, h('h1', { style: 'margin:0' }, `Prova guidata · livello ${trial.level}`)),
+      h('div', { class: 'row guided-top' }, h('h1', { style: 'margin:0' }, `Prova guidata · livello ${trial.level}${trial.paper ? ' · con il foglio' : ''}`)),
       bar, body,
       h('div', { class: 'row gentle' },
         h('a', { href: '#/promemoria', target: '_blank', rel: 'noopener' }, 'Apri il Promemoria'),

@@ -7,7 +7,7 @@ import { mountPlayer } from '../player.js';
 import { EXERCISES } from '../exercises/index.js';
 import { renderNet, renderIso } from '../cubeview.js';
 import { WALKTHROUGH_STATE, walkthroughSteps } from '../../core/walkthrough.js';
-import { letterLabels } from '../../core/speffz.js';
+import { letterLabels, edgeStickerOf } from '../../core/speffz.js';
 import { setupExample, twistSteps, flipSteps, fullExample, algChanges } from '../../core/examples.js';
 import { pairUp } from '../../core/guided.js';
 import { wordFor } from '../../core/memory.js';
@@ -95,6 +95,7 @@ export function render(root, app, nStr) {
     sectionCards.push([card, s.title]);
     if (s.widget === 'edgeWalkthrough') mountWalkthrough(card);
     if (s.widget?.startsWith('setupExample:')) { const [, kind, l] = s.widget.split(':'); mountStepper(card, setupExample(kind, l)); }
+    if (s.widget === 'elevator') card.append(elevator());
     if (s.widget === 'twistExample') mountStepper(card, twistSteps());
     if (s.widget === 'flipExample') mountStepper(card, flipSteps());
     if (s.widget === 'fullExample') mountStepper(card, fullExampleSteps(app.progress));
@@ -180,4 +181,20 @@ function trackResume(app, n, sectionCards) {
     app.remember({ hash, section: si, title: sectionCards[si][1] });
   }, { rootMargin: '0px 0px -60% 0px' });
   sectionCards.forEach(([card]) => obs.observe(card));
+}
+
+// L'ascensore degli spigoli: la colonna di mezzo porta su in C dai tre piani K, W e Q.
+function elevator() {
+  const spots = ['C', 'K', 'W', 'Q'];
+  const labels = Object.fromEntries(spots.map((l) => [edgeStickerOf(l), l]));
+  const box = h('div');
+  const show = (alg) => { box.replaceChildren(h('p', { class: 'gentle' }, `Guarda la colonna di mezzo mentre fai ${alg}:`)); mountPlayer(box, solved(), alg); };
+  return h('div', {},
+    renderNet(solved(), { highlight: spots.map(edgeStickerOf), labels, size: 22 }),
+    h('ul', {},
+      h('li', {}, h('b', {}, 'K'), ' (davanti, in basso) → sale in C con ', h('span', { class: 'alg' }, "l'")),
+      h('li', {}, h('b', {}, 'W'), ' (sotto, verso dietro) → sale in C con ', h('span', { class: 'alg' }, 'l2')),
+      h('li', {}, h('b', {}, 'Q'), ' (dietro, in alto) → sale in C con ', h('span', { class: 'alg' }, 'l'))),
+    h('div', { class: 'row' }, ...["l'", 'l2', 'l'].map((a) => h('button', { type: 'button', onclick: () => show(a) }, `Guarda ${a}`))),
+    box);
 }

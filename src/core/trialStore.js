@@ -13,6 +13,7 @@ function valid(t) {
   if (typeof t.scramble !== 'string' || !t.scramble.trim()) return false;
   try { parseAlg(t.scramble); } catch { return false; }
   if (!t.letters || !lettersOk(t.letters.edges) || !lettersOk(t.letters.corners)) return false;
+  if (t.paper !== undefined && typeof t.paper !== 'boolean') return false;
   return !!t.words && typeof t.words === 'object';
 }
 

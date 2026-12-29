@@ -84,6 +84,13 @@ try {
 
   await page.goto(URL_ + '#/palestra');
   await page.waitForSelector('[data-exercise="review"] svg');
+  // Lezione 4: l'ascensore.
+  await page.goto(URL_ + '#/lezione/4');
+  const lift = page.locator('section.card', { hasText: 'L\'ascensore' });
+  await lift.getByRole('button', { name: "Guarda l'" }).click();
+  assert.equal(await lift.locator('.player').count(), 1);
+  await page.goto(URL_ + '#/palestra');
+  await page.waitForSelector('[data-exercise="doUndo"]');
   assert.equal(await page.locator('.exercise').count(), 4);
   // Fai e disfa: preparazione, disfa, controllo.
   const du = page.locator('[data-exercise="doUndo"]');
@@ -104,6 +111,8 @@ try {
   // Prova guidata, livello 1: dall'inizio alla fine, con gli aiuti.
   await page.goto(URL_ + '#/lezione/4');
   await page.getByRole('link', { name: 'Apri la prova guidata (livello 1)' }).click();
+  assert.ok(await page.locator('#paper-mode').isChecked(), 'il foglio è attivo all\'inizio');
+  await page.locator('#paper-mode').uncheck();
   await page.locator('.guided-level.suggested').getByRole('button', { name: 'Inizia' }).click();
   await page.getByRole('button', { name: 'Ho il cubo in mano ▶' }).click();
   await page.getByRole('button', { name: 'Fatto ▶' }).click();
@@ -286,6 +295,20 @@ try {
   assert.match(await full.textContent(), /il cubo è risolto/);
   await ex.close();
 
+  // Prova guidata con il foglio: niente fase Parole, e il foglio in vista durante la risoluzione.
+  const pp = await browser.newPage();
+  pp.on('pageerror', (e) => errors.push(e.message));
+  await pp.goto(URL_ + '#/prova/livello/1');
+  await pp.locator('#paper-mode').check();
+  await pp.locator('.guided-level.suggested').getByRole('button', { name: 'Inizia' }).click();
+  await pp.waitForSelector('.phase-bar');
+  assert.match(await pp.locator('h1').first().textContent(), /con il foglio/);
+  assert.equal(await pp.locator('.phase-bar li').count(), 3);
+  await pp.evaluate(() => { const t = JSON.parse(localStorage.getItem('cubo-bendato:prova')); t.phase = 'solve'; t.step = 1; t.letters.edges = ['K', 'W']; localStorage.setItem('cubo-bendato:prova', JSON.stringify(t)); });
+  await pp.reload();
+  await pp.getByRole('button', { name: 'Riprendi la prova' }).click();
+  await pp.waitForSelector('.paper-strip');
+  await pp.close();
   assert.deepEqual(errors, []);
   // Salvataggio su file e "riprendi da dove eri" (browser che cancella tutto alla chiusura).
   const c1 = await browser.newContext({ acceptDownloads: true });

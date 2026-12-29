@@ -195,3 +195,12 @@ test('sceneKey depends on the letters, so changed letters do not reuse old scene
 test('newTrial has no unused fields', () => {
   assert.equal('solveIndex' in newTrial(1, lcg(1)), false);
 });
+
+test('paper mode skips the words phase, both ways', async () => {
+  const { phasesOf, nextPhase, prevPhase } = await import('../src/core/guided.js');
+  const t = { ...newTrial(3, lcg(4)), paper: true };
+  assert.deepEqual(phasesOf(t), ['prepare', 'letters', 'solve', 'end']);
+  assert.equal(nextPhase(t, 'letters'), 'solve');
+  assert.equal(prevPhase(t, 'solve'), 'letters');
+  assert.equal(prevPhase({ ...t, paper: false }, 'solve'), 'words');
+});

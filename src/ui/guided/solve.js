@@ -28,7 +28,8 @@ export function mount(c, ctx, api) {
         h('li', {}, 'l\'algoritmo: sempre la J-perm;'),
         h('li', {}, 'la preparazione al contrario: rimette a posto quello che avevi spostato.')),
       h('p', {}, 'Dopo ogni lettera ti mostro come deve essere il cubo, così controlli subito.'),
-      h('label', { class: 'row', for: 'hide-letters' }, hide, 'Voglio provare a ricordare le lettere da solo (le mostro solo se le chiedi)'),
+      t.paper ? h('p', { class: 'feedback' }, '📝 Tieni il foglio davanti a te. A ogni passo leggi la prossima lettera dal foglio, falla, e fai una crocetta accanto: così non perdi mai il segno.')
+        : h('label', { class: 'row', for: 'hide-letters' }, hide, 'Voglio provare a ricordare le lettere da solo (le mostro solo se le chiedi)'),
       navRow(api, { next: `Iniziamo (${steps.length} passi) ▶` }));
     return;
   }
@@ -56,7 +57,8 @@ export function mount(c, ctx, api) {
   const title = s.kind === 'parity' ? 'Parità' : `Lettera ${s.letter} (${s.kind === 'edges' ? 'spigolo' : 'angolo'})`;
   const heading = h('h2', { style: 'margin-top:0' }, t.hideLetters && s.kind !== 'parity' ? `Passo ${step} di ${steps.length}` : `Passo ${step} di ${steps.length} · ${title}`);
   c.append(heading);
-  if (t.hideLetters && s.kind !== 'parity') {
+  if (t.paper) c.append(paperStrip(steps, step));
+  if (t.hideLetters && !t.paper && s.kind !== 'parity') {
     content.append(h('p', {}, 'Quale lettera viene adesso? Pensaci, poi eseguila sul cubo.'),
       h('button', { type: 'button', onclick: () => { heading.textContent = `Passo ${step} di ${steps.length} · ${title}`; show(); } }, 'Mostra la lettera e le mosse'));
   } else show();
@@ -71,6 +73,12 @@ export function mount(c, ctx, api) {
       done.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } });
   c.append(content, done, nav);
+}
+
+// Il foglio: tutte le lettere in fila, quelle fatte barrate e quella di adesso evidenziata.
+function paperStrip(steps, step) {
+  return h('div', { class: 'paper-strip', 'aria-label': 'Il tuo foglio' }, h('span', { class: 'gentle' }, '📝 Il tuo foglio: '),
+    ...steps.map((s, i) => h('span', { class: 'paper-letter' + (i + 1 < step ? ' done' : i + 1 === step ? ' now' : '') }, s.kind === 'parity' ? 'parità' : s.letter)));
 }
 
 function finish(c, api) {

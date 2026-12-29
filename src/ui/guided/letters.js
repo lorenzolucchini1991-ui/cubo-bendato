@@ -34,6 +34,7 @@ export function mount(c, ctx, api) {
         h('li', {}, 'Guardi l\'adesivo che c\'è lì e ti chiedi: sul cubo risolto, in quale posto va questo adesivo? La lettera di quel posto è la prima lettera.'),
         h('li', {}, 'Poi guardi il posto di quella lettera e ripeti: l\'adesivo che trovi lì ti dà la lettera successiva.'),
         h('li', {}, 'Ti dico io dove guardare a ogni passo e, se serve, ti aiuto.')),
+      t.paper ? h('p', { class: 'feedback' }, `📝 Scrivi sul foglio "${NAME[kind].toUpperCase()}:" e poi ogni lettera appena la trovi, una dopo l'altra.`) : '',
       st.done ? h('p', { class: 'feedback ok' }, `In questa mescolata gli ${NAME[kind]} sono già tutti a posto: non c'è niente da scrivere!`) : '',
       navRow(api, { next: st.done ? 'Avanti ▶' : 'Cominciamo ▶', onNext: () => { if (st.done) t.step += 1; api.next(); } }));
     return;
